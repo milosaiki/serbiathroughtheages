@@ -1,0 +1,338 @@
+// Content schema for "Srbija kroz vekove". Ported from the original Supabase migrations
+// (mock/app/supabase/migrations). CHECK constraints that Prisma cannot express live in the
+// migration SQL; keep both in sync when changing a column.
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  runtime             = "nodejs"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+  // Lets the schema own partial indexes (suggestions_pending_idx, sync_runs_one_running_key), so a
+  // later `prisma migrate dev` does not drop them as drift.
+  previewFeatures     = ["partialIndexes"]
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Era {
+  id          String   @id
+  sort        Int      @unique @db.SmallInt
+  short       String
+  name        String
+  yearsLabel  String   @map("years_label")
+  startYear   Int      @map("start_year") @db.SmallInt
+  endYear     Int      @map("end_year") @db.SmallInt
+  capitalId   String?  @map("capital")
+  peopleLabel String   @map("people_label")
+  summary     String
+  /// [[lon, lat], ...] outer ring, or null when there is no Serbian state
+  border      Json?
+  /// optional disputed-area ring
+  kosovo      Json?
+  /// [{label, lon, lat}]
+  neighbors   Json     @default("[]")
+  /// [{year, text}]
+  events      Json     @default("[]")
+  /// Serbian (Cyrillic) overlay of the text fields: {"sr": {...}}, see @srb/contracts i18n.ts
+  translations Json     @default("{}")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  capital City?    @relation(fields: [capitalId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  battles Battle[]
+  reigns  Reign[]
+
+  @@index([capitalId], map: "eras_capital_idx")
+  @@map("eras")
+}
+
+model Person {
+  id          String   @id
+  name        String
+  nameCyr     String   @map("name_cyr")
+  title       String
+  reignLabel  String   @map("reign_label")
+  /// [[start, end], ...]
+  reignRanges Json     @default("[]") @map("reign_ranges")
+  life        String
+  dynasty     String
+  bio         String
+  facts       String[] @default([])
+  /// [{label, values: [personId | free text]}]
+  relations   Json     @default("[]")
+  /// Serbian (Cyrillic) overlay of the text fields: {"sr": {...}}, see @srb/contracts i18n.ts
+  translations Json     @default("{}")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  ruledReigns Reign[]
+
+  @@map("people")
+}
+
+model Battle {
+  id           String   @id
+  eraId        String   @map("era_id")
+  year         Int      @db.SmallInt
+  dateLabel    String   @map("date_label")
+  name         String
+  place        String
+  lon          Float?
+  lat          Float?
+  participants String[] @default([])
+  notUnderRule Boolean  @default(false) @map("not_under_rule")
+  tone         String
+  result       String
+  serbianSide  String   @map("serbian_side")
+  opponent     String
+  summary      String
+  /// Serbian (Cyrillic) overlay of the text fields: {"sr": {...}}, see @srb/contracts i18n.ts
+  translations Json     @default("{}")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  era Era @relation(fields: [eraId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@index([eraId, year], map: "battles_era_year_idx")
+  @@map("battles")
+}
+
+model Reign {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  sort      Int      @unique @db.SmallInt
+  eraId     String   @map("era_id")
+  rulerId   String?  @map("ruler_id")
+  startYear Int      @map("start_year") @db.SmallInt
+  endYear   Int      @map("end_year") @db.SmallInt
+  label     String?
+  note      String?
+  title     String?
+  text      String?
+  figures   String[] @default([])
+  tone      String   @default("medieval")
+  /// Serbian (Cyrillic) overlay of the text fields: {"sr": {...}}, see @srb/contracts i18n.ts
+  translations Json     @default("{}")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  era   Era     @relation(fields: [eraId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  ruler Person? @relation(fields: [rulerId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@index([eraId], map: "reigns_era_idx")
+  @@index([rulerId], map: "reigns_ruler_idx")
+  @@map("reigns")
+}
+
+model Dynasty {
+  id          String   @id
+  sort        Int      @unique @db.SmallInt
+  label       String
+  span        String
+  name        String
+  note        String
+  /// [[{from, people: [personId]}]]
+  generations Json
+  /// Serbian (Cyrillic) overlay of the text fields: {"sr": {...}}, see @srb/contracts i18n.ts
+  translations Json     @default("{}")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@map("dynasties")
+}
+
+model City {
+  id        String   @id
+  name      String
+  lon       Float
+  lat       Float
+  /// Serbian (Cyrillic) overlay of the text fields: {"sr": {...}}, see @srb/contracts i18n.ts
+  translations Json     @default("{}")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  capitalOf Era[]
+
+  @@map("cities")
+}
+
+model Place {
+  id          String   @id
+  name        String
+  kind        String
+  lon         Float
+  lat         Float
+  fromYear    Int      @map("from_year") @db.SmallInt
+  toYear      Int      @map("to_year") @db.SmallInt
+  description String
+  /// Serbian (Cyrillic) overlay of the text fields: {"sr": {...}}, see @srb/contracts i18n.ts
+  translations Json     @default("{}")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@index([fromYear, toYear], map: "places_years_idx")
+  @@map("places")
+}
+
+model AdminUser {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@map("admin_users")
+}
+
+// ---- Wikipedia sync (docs/wiki-sync.md) -------------------------------------------------------
+// Enum-like text columns are guarded by CHECK constraints in the migration SQL
+// (20261115..._wiki_sync); keep them in sync with SYNC_* constants in @srb/contracts.
+
+model SyncRun {
+  id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  /// schedule | manual
+  trigger         String
+  /// admin email for manual runs
+  triggeredBy     String?   @map("triggered_by")
+  /// running | succeeded | partial | failed
+  status          String
+  startedAt       DateTime  @default(now()) @map("started_at") @db.Timestamptz(3)
+  finishedAt      DateTime? @map("finished_at") @db.Timestamptz(3)
+  /// SyncRunStats (counts, tokens, cost, warnings); never holds secrets
+  stats           Json      @default("{}")
+  error           String?
+  llmEnabled      Boolean   @map("llm_enabled")
+  /// Per-record runs only (both set or both null): the one record the run covered
+  scopeEntityType String?   @map("scope_entity_type")
+  scopeEntityId   String?   @map("scope_entity_id")
+
+  suggestions Suggestion[]
+
+  /// At most one running row, whatever the number of api instances.
+  @@unique([status], map: "sync_runs_one_running_key", where: raw("status = 'running'"))
+  @@index([startedAt(sort: Desc)], map: "sync_runs_started_at_idx")
+  @@index([scopeEntityType, scopeEntityId, startedAt(sort: Desc)], map: "sync_runs_scope_idx")
+  @@map("sync_runs")
+}
+
+model Suggestion {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  runId       String    @map("run_id") @db.Uuid
+  /// link | field | event | item | create
+  kind        String
+  /// pending | accepted | rejected | superseded
+  status      String    @default("pending")
+  /// wikidata | llm
+  origin      String
+  entityType  String    @map("entity_type")
+  /// null only for kind = create
+  entityId    String?   @map("entity_id")
+  proposal    Json
+  sourceUrl   String    @map("source_url")
+  evidence    String?
+  /// sha256 of the normalised proposal; unique across all statuses so rejected ones never return
+  fingerprint String    @unique(map: "suggestions_fingerprint_key")
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  decidedAt   DateTime? @map("decided_at") @db.Timestamptz(3)
+  decidedBy   String?   @map("decided_by")
+
+  run SyncRun @relation(fields: [runId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@index([status, createdAt(sort: Desc), id], map: "suggestions_pending_idx", where: raw("status = 'pending'"))
+  @@index([runId], map: "suggestions_run_idx")
+  @@index([entityType, entityId], map: "suggestions_entity_idx")
+  @@map("suggestions")
+}
+
+/// Global sources a full run reads, in sort order (any https URL; the kind is derived from the URL).
+model SyncSource {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  url        String    @unique(map: "sync_sources_url_key")
+  label      String?
+  enabled    Boolean   @default(true)
+  sort       Int       @default(0)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  lastReadAt DateTime? @map("last_read_at") @db.Timestamptz(3)
+  /// ok | error
+  lastStatus String?   @map("last_status")
+  /// why the last read failed; max 500 chars, never secrets
+  lastError  String?   @map("last_error")
+
+  @@map("sync_sources")
+}
+
+/// Extra source URLs for one record, read (text only) by that record's per-record sync. At most MAX_ENTITY_SOURCES per record.
+model EntitySource {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  entityType String    @map("entity_type")
+  entityId   String    @map("entity_id")
+  url        String
+  label      String?
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  lastReadAt DateTime? @map("last_read_at") @db.Timestamptz(3)
+  /// ok | error
+  lastStatus String?   @map("last_status")
+  /// why the last read failed; max 500 chars, never secrets
+  lastError  String?   @map("last_error")
+
+  @@unique([entityType, entityId, url], map: "entity_sources_entity_url_key")
+  @@index([entityType, entityId], map: "entity_sources_entity_idx")
+  @@map("entity_sources")
+}
+
+model WikiLink {
+  entityType     String    @map("entity_type")
+  entityId       String    @map("entity_id")
+  wikipediaTitle String    @map("wikipedia_title")
+  wikidataId     String?   @map("wikidata_id")
+  /// exact | accepted | admin
+  method         String
+  lastSyncedAt   DateTime? @map("last_synced_at") @db.Timestamptz(3)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([entityType, entityId], map: "wiki_links_pkey")
+  @@index([wikidataId], map: "wiki_links_wikidata_idx")
+  @@map("wiki_links")
+}
+
+model Media {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  entityType  String   @map("entity_type")
+  entityId    String   @map("entity_id")
+  /// "image" (P18 or the page image), "coat-of-arms" (P94) or "flag" (P41); CHECK-constrained (MEDIA_ROLES)
+  role        String   @default("image")
+  /// Commons file name without the "File:" prefix
+  file        String
+  sourceUrl   String   @map("source_url")
+  originalUrl String   @map("original_url")
+  thumbUrl    String   @map("thumb_url")
+  width       Int
+  height      Int
+  license     String
+  licenseUrl  String?  @map("license_url")
+  artist      String?
+  credit      String?
+  hidden      Boolean  @default(false)
+  fetchedAt   DateTime @default(now()) @map("fetched_at") @db.Timestamptz(3)
+
+  @@unique([entityType, entityId, role, file], map: "media_entity_role_file_key")
+  @@map("media")
+}
+
+model LlmExtraction {
+  /// hex sha256: section text + prompt version + model, or canonical {entityType, name, current, sources} + prompt version + model
+  key             String   @id
+  promptVersion   String   @map("prompt_version")
+  model           String
+  /// validated output: a section extraction {events, entities}, or {type: "profile", profile: {fields, items, events}}
+  output          Json
+  inputTokens     Int      @map("input_tokens")
+  outputTokens    Int      @map("output_tokens")
+  cacheReadTokens Int      @map("cache_read_tokens")
+  costUsd         Decimal  @map("cost_usd") @db.Decimal(10, 6)
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@map("llm_extractions")
+}

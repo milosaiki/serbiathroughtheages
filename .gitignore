@@ -1,0 +1,17 @@
+node_modules
+dist
+.next
+out
+coverage
+*.tsbuildinfo
+next-env.d.ts
+.env
+.env.local
+.env.*.local
+!.env.example
+apps/api/src/generated
+.DS_Store
+
+mock/
+# Local tooling output
+.playwright-mcp/

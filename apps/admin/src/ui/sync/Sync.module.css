@@ -1,0 +1,236 @@
+/* Sync runs: toolbar, table cells, run detail. Table chrome comes from ui/resources/Resources.module.css. */
+
+.runs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.syncNow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.syncStatus {
+  color: var(--muted);
+  font-size: var(--fs-label);
+}
+
+.syncError {
+  color: var(--danger);
+  font-size: var(--fs-label);
+  font-weight: 600;
+}
+
+.live {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--muted);
+  font-size: var(--fs-caption);
+}
+
+.liveDot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--dim);
+}
+
+.live[data-live="true"] .liveDot {
+  background: var(--gold);
+  animation: pulse 1.6s var(--ease) infinite;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.sub {
+  color: var(--dim);
+  font-size: var(--fs-caption);
+  overflow-wrap: anywhere;
+}
+
+.note {
+  color: var(--info);
+  font-size: var(--fs-caption);
+  font-weight: 600;
+}
+
+.errorText {
+  max-width: 18rem;
+  color: var(--danger);
+  font-size: var(--fs-caption);
+  overflow-wrap: anywhere;
+}
+
+.warnings summary {
+  min-height: 1.75rem;
+  color: var(--gold);
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.warnings summary:hover {
+  color: var(--gold-hi);
+}
+
+.warningList {
+  max-width: 32rem;
+  margin: var(--space-2) 0 0;
+  padding-left: var(--space-4);
+  color: var(--body);
+  font-size: var(--fs-caption);
+  text-align: left;
+}
+
+.warningList li + li {
+  margin-top: var(--space-1);
+}
+
+/* Run detail */
+
+.detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+
+.panelHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.panelTitle {
+  font-size: var(--fs-title);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
+  gap: var(--space-4) var(--space-5);
+  margin: 0;
+}
+
+.fact {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.fact dt {
+  color: var(--dim);
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.fact dd {
+  margin: 0;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-6) var(--space-5);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius);
+}
+
+.emptyTitle {
+  font-size: var(--fs-title);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.skeleton {
+  display: block;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(90deg, var(--stage), color-mix(in srgb, var(--stage) 60%, var(--panel)), var(--stage));
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+.skeletonButton {
+  width: 8rem;
+  height: var(--target);
+}
+
+.skeletonRow {
+  height: 1.25rem;
+  margin: var(--space-4);
+}
+
+.skeletonPanel {
+  height: 12rem;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: -100% 0;
+  }
+}
+
+@media (max-width: 40rem) {
+  .panel {
+    padding: var(--space-4);
+  }
+
+  .stack {
+    align-items: flex-end;
+  }
+}

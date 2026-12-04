@@ -1,0 +1,136 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-24T20:45:00Z",
+  "title": "Design System: Srbija kroz vekove",
+  "extensions": {
+    "colorMeta": {
+      "night-vellum": { "role": "neutral", "displayName": "Night Vellum", "tonalRamp": ["#050b1c", "#0b1736", "#0f1e44", "#17295c", "#2a3f7a", "#4a5f98", "#8796c0", "#d4dbee"] },
+      "ochre-seal": { "role": "primary", "displayName": "Ochre Seal", "tonalRamp": ["#3d2a08", "#6b4a10", "#a06f1c", "#e0a73a", "#f0ba50", "#f6cd7c", "#fae0ab", "#fdf2d9"] },
+      "gilt": { "role": "primary", "displayName": "Gilt", "tonalRamp": ["#4a3a18", "#7a6330", "#ab8f52", "#d6bb7c", "#ebd39a", "#ffe7b0", "#fff1d2", "#fffaf0"] },
+      "parchment": { "role": "neutral", "displayName": "Parchment", "tonalRamp": ["#3a3830", "#5e5a4c", "#9e9886", "#b5ae9c", "#d2cbb8", "#e5dfcc", "#f4eedc", "#fbf8ef"] },
+      "victory-green": { "role": "tertiary", "displayName": "Victory Green" },
+      "defeat-rose": { "role": "tertiary", "displayName": "Defeat Rose" }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Prata Display", "purpose": "Hero, battle and dynasty titles. One roman weight; never synthesized." },
+      "headline": { "displayName": "Era Headline", "purpose": "Era names opening each period." },
+      "title": { "displayName": "Ruler Title", "purpose": "Reign and person names." },
+      "body": { "displayName": "Manrope Body", "purpose": "Reign text, biographies, summaries." },
+      "label": { "displayName": "Engraved Label", "purpose": "Spectral SC small caps for eyebrows, controls, tags, nav." },
+      "numeral": { "displayName": "Year Numeral", "purpose": "Years and date ranges in Gilt." }
+    },
+    "periodTones": [
+      { "name": "medieval", "bg": "#0b1736", "accent": "#e0a73a", "onAccent": "var(--bg)", "texture": "dot grid" },
+      { "name": "ottoman", "bg": "#121817", "accent": "#c9935a", "onAccent": "var(--bg)", "texture": "45° hatching" },
+      { "name": "principality", "bg": "#230d10", "accent": "#d6a046", "onAccent": "var(--bg)", "texture": "vertical lines", "territory": "#d23b33" },
+      { "name": "great-war", "bg": "#171a12", "accent": "#b88e3a", "onAccent": "var(--bg)", "texture": "horizontal lines", "territory": "#a83a2c" },
+      { "name": "royal-yugoslav", "bg": "#0e1626", "accent": "#a9b4c6", "onAccent": "var(--bg)", "texture": "dot grid", "territory": "#7f95bd" },
+      { "name": "socialist", "bg": "#141416", "accent": "#e2443a", "onAccent": "#0a0a0b", "texture": "135° bars" },
+      { "name": "federal", "bg": "#10151c", "accent": "#3f6db3", "onAccent": "#ffffff", "texture": "horizontal bars", "territory": "#b9434a" },
+      { "name": "republic", "bg": "#0d1424", "accent": "#c6363c", "onAccent": "#ffffff", "texture": "dot grid" }
+    ],
+    "shadows": [
+      { "name": "object-on-map", "value": "0 18px 40px rgba(0,0,0,.45)", "purpose": "Popovers and portraits sitting on the map or page." },
+      { "name": "drawer", "value": "-30px 0 60px rgba(0,0,0,.5)", "purpose": "The person drawer over the scrim." },
+      { "name": "seal-ring", "value": "inset 0 0 0 1px rgba(255,231,176,.4), 0 0 0 2px var(--gold-deep), 0 0 0 5px var(--bg), 0 0 0 6px var(--gold-deep)", "purpose": "The double gold ring around medallions." }
+    ],
+    "motion": [
+      { "name": "ease", "value": "cubic-bezier(0.2, 0.7, 0.2, 1)", "purpose": "Map camera, reign bar, hover nudges." },
+      { "name": "ease-out", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Arrivals: page fade on client navigation, list staggers, tree generations." },
+      { "name": "re-ink", "value": "0.9s ease", "purpose": "Tone tokens cross-fading when the era changes." },
+      { "name": "reign-focus", "value": "opacity 0.45s", "purpose": "Inactive reigns recede to 0.32 opacity." }
+    ],
+    "breakpoints": [
+      { "name": "phone-rows", "value": "600px" },
+      { "name": "stacked-atlas", "value": "900px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Solid Ochre Seal control for the one main action in a region (Play, Try again).",
+      "html": "<button class=\"ds-btn-primary\">Play</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 44px; min-height: 44px; padding: 0 14px; border-radius: 2px; border: 1px solid var(--gold-deep, #e0a73a); background: var(--gold-deep, #e0a73a); color: var(--on-accent, #0b1736); font-family: 'Spectral SC', Georgia, serif; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; transition: background-color .2s ease; } .ds-btn-primary:hover { background: var(--gold-deep-hi, #f0ba50); } .ds-btn-primary:focus-visible { outline: 2px solid var(--gold, #ebd39a); outline-offset: 3px; }"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Hairline control for navigation and secondary actions; icons are drawn SVG.",
+      "html": "<button class=\"ds-btn-ghost\"><svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"square\" aria-hidden=\"true\"><path d=\"M19 12H5m6-6-6 6 6 6\"/></svg>Back to the map</button>",
+      "css": ".ds-btn-ghost { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border-radius: 2px; border: 1px solid rgba(244,238,220,.18); background: transparent; color: var(--text, #f4eedc); font-family: 'Spectral SC', Georgia, serif; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; transition: border-color .2s ease; } .ds-btn-ghost:hover { border-color: var(--gold, #ebd39a); } .ds-btn-ghost:focus-visible { outline: 2px solid var(--gold, #ebd39a); outline-offset: 3px; }"
+    },
+    {
+      "name": "Filter Chip",
+      "kind": "chip",
+      "refersTo": "chip-filter",
+      "description": "Text-only era filter; pressed state takes an Ochre Seal underline.",
+      "html": "<button class=\"ds-chip\" aria-pressed=\"true\">All battles</button><button class=\"ds-chip\" aria-pressed=\"false\">Kingdom</button>",
+      "css": ".ds-chip { background: none; border: 0; border-bottom: 2px solid transparent; min-height: 40px; padding: 0 2px; margin-right: 22px; font-family: 'Spectral SC', Georgia, serif; font-size: 12.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim, #9e9886); cursor: pointer; transition: color .2s ease, border-color .3s ease; } .ds-chip:hover { color: var(--text, #f4eedc); } .ds-chip[aria-pressed='true'] { color: var(--text, #f4eedc); border-color: var(--gold-deep, #e0a73a); } .ds-chip:focus-visible { outline: 2px solid var(--gold, #ebd39a); outline-offset: 3px; }"
+    },
+    {
+      "name": "Outcome Tag",
+      "kind": "chip",
+      "refersTo": "tag",
+      "description": "Battle result, outlined in its semantic color.",
+      "html": "<span class=\"ds-tag ds-win\">Victory</span> <span class=\"ds-tag ds-loss\">Defeat</span>",
+      "css": ".ds-tag { display: inline-flex; align-items: center; padding: 2px 8px; border: 1px solid currentColor; border-radius: 2px; font-family: 'Spectral SC', Georgia, serif; font-size: 12px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; } .ds-win { color: var(--win, #a7dca0); } .ds-loss { color: var(--loss, #f39a80); }"
+    },
+    {
+      "name": "Battle Row",
+      "kind": "custom",
+      "refersTo": "brow",
+      "description": "Year, name, outcome; nudges right over an ochre wash on hover.",
+      "html": "<a class=\"ds-brow\" href=\"#\"><span class=\"ds-yr\">1389</span><span class=\"ds-bn\">Battle of Kosovo</span><span class=\"ds-tag ds-loss\">Defeat</span></a>",
+      "css": ".ds-brow { display: grid; grid-template-columns: 62px minmax(0,1fr) auto; gap: 14px; align-items: center; min-height: 52px; padding: 10px 0; border-top: 1px solid rgba(244,238,220,.1); color: var(--text, #f4eedc); text-decoration: none; transition: padding .25s cubic-bezier(.2,.7,.2,1); } .ds-brow:hover { padding-left: 8px; background: linear-gradient(90deg, color-mix(in srgb, var(--gold-deep, #e0a73a) 12%, transparent), transparent); } .ds-yr { font-family: 'Spectral SC', Georgia, serif; font-size: 15px; font-weight: 600; color: var(--gold, #ebd39a); } .ds-bn { font-family: Manrope, system-ui, sans-serif; font-size: 15px; font-weight: 500; } .ds-tag { display: inline-flex; padding: 2px 8px; border: 1px solid currentColor; border-radius: 2px; font-family: 'Spectral SC', Georgia, serif; font-size: 12px; text-transform: uppercase; } .ds-loss { color: var(--loss, #f39a80); }"
+    },
+    {
+      "name": "Navigation",
+      "kind": "nav",
+      "refersTo": "nav-link",
+      "description": "Small-caps section links with a Gilt bar under the current one.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-navlink\" aria-current=\"page\" href=\"#\">Atlas</a><a class=\"ds-navlink\" href=\"#\">Dynasties</a><a class=\"ds-navlink\" href=\"#\">Battles</a></nav>",
+      "css": ".ds-nav { display: flex; gap: 28px; } .ds-navlink { position: relative; display: inline-flex; align-items: center; min-height: 44px; font-family: 'Spectral SC', Georgia, serif; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted, #b5ae9c); text-decoration: none; transition: color .2s ease; } .ds-navlink:hover, .ds-navlink[aria-current='page'] { color: var(--text, #f4eedc); } .ds-navlink[aria-current='page']::after { content: ''; position: absolute; left: 0; right: 0; bottom: 8px; height: 2px; background: var(--gold, #ebd39a); }"
+    },
+    {
+      "name": "Medallion",
+      "kind": "custom",
+      "refersTo": "medallion",
+      "description": "Cyrillic initials on a dynasty-colored seal with a double gold ring.",
+      "html": "<span class=\"ds-med\">СН</span>",
+      "css": ".ds-med { display: inline-flex; align-items: center; justify-content: center; width: 64px; height: 64px; border-radius: 99px; font-family: Prata, Georgia, serif; font-size: 24px; color: #f3e3b5; background: radial-gradient(circle at 35% 30%, #b04a2e, #5e1a10); box-shadow: inset 0 0 0 1px rgba(255,231,176,.4), 0 0 0 2px #e0a73a, 0 0 0 5px #0b1736, 0 0 0 6px #e0a73a; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Illuminated Chronicle",
+    "overview": "One manuscript, eight hundred and sixty years long, that changes its ink at every era. Night-blue vellum carries gilt lettering, ochre seals and fine rubrication rules. When a reign changes era, the whole page re-inks: the palette, the background texture, the ornament of the rules and the filter on the relief map all cross-fade together, so the reader feels the period before they read its name. The map is the illumination; the reign column is the text block beside it.\n\nThis is a reading-and-exploring surface (Read with an Experience heart): structure serves comprehension first, and the one authored spectacle is the map re-drawing its borders as you scroll.",
+    "keyCharacteristics": [
+      "Dark, warm-on-cool: parchment and gilt type on a deep vellum ground, never pure white on black.",
+      "Period tones, not themes: each era overrides the same tokens on :root[data-tone], and registered @property colors let them animate.",
+      "Heraldry as content: coats of arms come from Wikimedia Commons with a credit line, or are drawn as SVG emblems when an image is missing or fails.",
+      "Engraved and exact controls: square corners, hairline borders, small-caps labels."
+    ],
+    "rules": [
+      { "name": "The Re-Ink Rule", "body": "A new color is a new token on :root with a value per tone. Never hard-code a hex or rgba(235,211,154,…) in a component; tint with color-mix(in srgb, var(--gold) N%, transparent) so it follows the era.", "section": "colors" },
+      { "name": "The On-Accent Rule", "body": "Anything drawn on --gold-deep takes color: var(--on-accent). It defaults to --bg; the Socialist tone sets near-black and the Republic tone white, because their red accents fail 4.5:1 against their own ground.", "section": "colors" },
+      { "name": "The No-Fake-Italic Rule", "body": "Prata has no italic or bold. .disp sets font-synthesis: none; emphasis in display type comes from Gilt or Ochre Seal color, never <em> styling.", "section": "typography" }
+    ],
+    "dos": [
+      "Do reference roles (--gold, --on-accent, --dim) and let the era tone supply the value.",
+      "Do keep content visible in the server HTML; entrance motion may only start from a state the visitor can already see, or run after a client navigation.",
+      "Do honour reduced motion with an alternative, not a kill switch: the camera and loops stop, color and opacity still ease.",
+      "Do credit every Commons image (artist · license · source) and provide a drawn fallback.",
+      "Do keep touch targets at least 44px, or make a row of slivers one scrubbable target."
+    ],
+    "donts": [
+      "Don't hard-code hex or rgba gold in components; it will not re-ink with the era.",
+      "Don't use <em>, font-style: italic or bold on Prata.",
+      "Don't put role=\"img\" on a container that holds buttons or links.",
+      "Don't use Unicode glyphs (✕ ← → ↻) as icons.",
+      "Don't set text in --faint-style low-contrast colors; --dim is the floor.",
+      "Don't loop an animation forever outside a loading state."
+    ]
+  }
+}

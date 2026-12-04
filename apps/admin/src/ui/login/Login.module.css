@@ -1,0 +1,59 @@
+.page {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: var(--space-5) var(--space-4);
+  background:
+    radial-gradient(ellipse 80% 60% at 60% 0%, color-mix(in srgb, var(--gold-deep) 12%, transparent), transparent 70%),
+    var(--bg);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  width: min(100%, 26rem);
+  padding: var(--space-6);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.eyebrow {
+  color: var(--gold);
+  font-size: var(--fs-caption);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.title {
+  font-size: var(--fs-title);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.form > div:focus {
+  outline: none;
+}
+
+.submit {
+  width: 100%;
+  margin-top: var(--space-2);
+}
+
+@media (max-width: 26rem) {
+  .card {
+    padding: var(--space-5) var(--space-4);
+  }
+}

@@ -1,0 +1,292 @@
+/* Shared form controls, buttons and notices. */
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+  gap: var(--space-4) var(--space-5);
+}
+
+.wide {
+  grid-column: 1 / -1;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.label {
+  color: var(--text);
+  font-size: var(--fs-label);
+  font-weight: 600;
+}
+
+.optional {
+  margin-left: var(--space-1);
+  color: var(--dim);
+  font-weight: 400;
+}
+
+.hint {
+  color: var(--dim);
+  font-size: var(--fs-caption);
+}
+
+.error {
+  display: flex;
+  gap: var(--space-1);
+  color: var(--danger);
+  font-size: var(--fs-caption);
+  font-weight: 600;
+}
+
+.error::before {
+  content: "!";
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 1rem;
+  height: 1rem;
+  margin-top: 0.1rem;
+  border-radius: 50%;
+  background: var(--danger);
+  color: var(--on-gold);
+  font-size: 0.6875rem;
+}
+
+.input {
+  width: 100%;
+  min-height: var(--control-h);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--input);
+  color: var(--text);
+  transition: border-color var(--duration) var(--ease);
+}
+
+.input:hover {
+  border-color: var(--muted);
+}
+
+.input:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 0;
+  border-color: var(--gold);
+}
+
+.input[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+.input:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.input[readonly] {
+  background: transparent;
+  color: var(--muted);
+}
+
+.static {
+  display: flex;
+  align-items: center;
+  background: transparent;
+  color: var(--muted);
+}
+
+.textarea {
+  min-height: 6rem;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.mono {
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-size: var(--fs-caption);
+}
+
+.select {
+  appearance: none;
+  padding-right: var(--space-6);
+  background-image: linear-gradient(45deg, transparent 50%, var(--gold) 50%), linear-gradient(135deg, var(--gold) 50%, transparent 50%);
+  background-position: calc(100% - 1rem) 50%, calc(100% - 0.7rem) 50%;
+  background-size: 0.3rem 0.3rem;
+  background-repeat: no-repeat;
+}
+
+.select option {
+  background: var(--panel);
+  color: var(--text);
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--target);
+  color: var(--text);
+  font-size: var(--fs-label);
+  cursor: pointer;
+}
+
+.check input {
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0;
+  accent-color: var(--gold-deep);
+}
+
+/* Buttons */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--target);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+  font-size: var(--fs-label);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color var(--duration) var(--ease), background-color var(--duration) var(--ease);
+}
+
+.button:hover {
+  border-color: var(--gold);
+  color: var(--text);
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.primary {
+  border-color: var(--gold-deep);
+  background: var(--gold-deep);
+  color: var(--on-gold);
+}
+
+.primary:hover {
+  border-color: var(--gold-deep-hi);
+  background: var(--gold-deep-hi);
+  color: var(--on-gold);
+}
+
+.danger {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.danger:hover {
+  border-color: var(--danger);
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.dangerSolid {
+  border-color: var(--danger);
+  background: var(--danger);
+  color: var(--on-gold);
+}
+
+.dangerSolid:hover {
+  border-color: var(--danger);
+  background: #f6ae98;
+  color: var(--on-gold);
+}
+
+.ghost {
+  border-color: transparent;
+  color: var(--muted);
+}
+
+.ghost:hover {
+  border-color: var(--line-strong);
+  color: var(--text);
+}
+
+.icon {
+  min-width: var(--target);
+  padding: 0;
+}
+
+/* Notices */
+
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  color: var(--text);
+}
+
+.notice:focus {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.success {
+  border-color: var(--success);
+  background: var(--success-bg);
+}
+
+.danger.notice,
+.noticeError {
+  border-color: var(--danger);
+  background: var(--danger-bg);
+}
+
+.noticeTitle {
+  font-weight: 700;
+}
+
+.noticeBody {
+  flex: 1 1 16rem;
+}
+
+.summaryList {
+  flex-basis: 100%;
+  margin: 0;
+  padding-left: var(--space-5);
+}
+
+.summaryList li + li {
+  margin-top: var(--space-1);
+}
+
+/* A labelled group of related inputs inside a section grid, e.g. one Serbian input per English item. */
+.group {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+  gap: var(--space-3) var(--space-5);
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--panel) 70%, transparent);
+}
+
+.groupLegend {
+  padding: 0 var(--space-2);
+  color: var(--text);
+  font-size: var(--fs-label);
+  font-weight: 700;
+}

@@ -1,0 +1,11 @@
+{
+  "name": "@srb/seed",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Canonical initial content (the mock's seed.json). Read by the api seed script and by web tests. Reign entries carry no id; the api assigns UUIDs.",
+  "type": "module",
+  "exports": {
+    "./atlas.json": "./atlas.json"
+  },
+  "files": ["atlas.json"]
+}

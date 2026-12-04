@@ -1,0 +1,43 @@
+{
+  "name": "serbia-through-the-ages",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "postinstall": "npm run build -w @srb/contracts",
+    "db:up": "docker compose up -d db",
+    "db:down": "docker compose down",
+    "db:migrate": "npm run db:migrate -w api",
+    "db:seed": "npm run db:seed -w api",
+    "db:setup": "npm run db:up && npm run db:migrate && npm run db:seed",
+    "docker:up": "docker compose up -d --build",
+    "docker:seed": "docker compose run --rm seed",
+    "docker:logs": "docker compose logs -f api",
+    "docker:down": "docker compose down",
+    "dev": "concurrently -k -n api,web,admin -c blue,green,magenta \"npm run start:dev -w api\" \"npm run dev -w web\" \"npm run dev -w admin\"",
+    "dev:apps": "concurrently -k -n web,admin -c green,magenta \"npm run dev -w web\" \"npm run dev -w admin\"",
+    "dev:api": "npm run start:dev -w api",
+    "dev:web": "npm run dev -w web",
+    "dev:admin": "npm run dev -w admin",
+    "build": "npm run build -w @srb/contracts && npm run build -w api && npm run build -w admin && npm run build -w web",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "verify": "npm run build -w @srb/contracts && npm run typecheck && npm run lint && npm test"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "allowScripts": {
+    "prisma@7.10.1": true,
+    "@prisma/engines@7.10.1": true,
+    "esbuild@0.28.2": true
+  }
+}

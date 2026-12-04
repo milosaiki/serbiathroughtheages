@@ -1,0 +1,357 @@
+/* Source lists (the Sources screen and the edit-page "Other sources"), the add form and the enabled switch. */
+
+.sources {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+
+.heading {
+  font-size: var(--fs-title);
+}
+
+/* Headings that take focus after a removal (tabIndex -1): a ring only for keyboard users. */
+.focusTarget:focus {
+  outline: none;
+}
+
+.focusTarget:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Row */
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  transition: border-color var(--duration) var(--ease), opacity var(--duration) var(--ease);
+}
+
+.row:hover {
+  border-color: var(--line-strong);
+}
+
+.row[aria-busy="true"] {
+  opacity: 0.7;
+}
+
+.main {
+  display: flex;
+  flex: 1 1 20rem;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.titleLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.title {
+  color: var(--text);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.row[data-enabled="false"] .title {
+  color: var(--muted);
+}
+
+.off {
+  color: var(--dim);
+  font-size: var(--fs-caption);
+  font-weight: 600;
+}
+
+.url {
+  color: var(--body);
+  font-size: var(--fs-caption);
+  overflow-wrap: anywhere;
+}
+
+.read {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-caption);
+}
+
+.read[data-tone="never"] {
+  color: var(--dim);
+}
+
+.read[data-tone="error"] {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.readError {
+  flex-basis: 100%;
+  color: var(--danger);
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.message {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: var(--fs-label);
+}
+
+.message[data-tone="error"] {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.message[data-tone="success"] {
+  color: var(--success);
+}
+
+.confirm {
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid color-mix(in srgb, var(--danger) 45%, transparent);
+  border-radius: var(--radius-sm);
+}
+
+/* Inline label edit: takes the controls' place, full row width; buttons line up with the input. */
+
+.labelForm {
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.labelForm > div:first-child {
+  flex: 1 1 18rem;
+}
+
+.question {
+  margin: 0;
+  color: var(--text);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* Enabled switch: a real button with role="switch"; the knob position and the "Skipped by runs" note carry the state, not colour alone. */
+
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--target);
+  padding: 0 var(--space-3);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+  font-size: var(--fs-label);
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color var(--duration) var(--ease);
+}
+
+.switch:hover {
+  border-color: var(--line-strong);
+}
+
+.switch:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.switch:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.track {
+  position: relative;
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 2.25rem;
+  height: 1.25rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--input);
+  transition: background-color var(--duration) var(--ease), border-color var(--duration) var(--ease);
+}
+
+.thumb {
+  position: absolute;
+  top: 50%;
+  left: 0.1875rem;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  background: var(--muted);
+  transform: translate(0, -50%);
+  transition: transform var(--duration) var(--ease), background-color var(--duration) var(--ease);
+}
+
+.switch[aria-checked="true"] .track {
+  border-color: var(--gold-deep);
+  background: color-mix(in srgb, var(--gold-deep) 35%, var(--input));
+}
+
+.switch[aria-checked="true"] .thumb {
+  background: var(--gold);
+  transform: translate(1rem, -50%);
+}
+
+/* Add form */
+
+.add {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.addFields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.addFields > div:nth-child(1) {
+  flex: 2 1 18rem;
+}
+
+.addFields > div:nth-child(2) {
+  flex: 1 1 12rem;
+}
+
+.addButtons {
+  padding-top: calc(var(--fs-label) * 1.5 + var(--space-1));
+}
+
+.muted {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-label);
+}
+
+/* States */
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-5);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius);
+}
+
+.emptyTitle {
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  font-weight: 700;
+}
+
+.skeleton {
+  display: block;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(90deg, var(--stage), color-mix(in srgb, var(--stage) 60%, var(--panel)), var(--stage));
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+.skeletonForm {
+  height: 7rem;
+}
+
+.skeletonRow {
+  height: 4.5rem;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: -100% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thumb,
+  .track,
+  .row {
+    transition: none;
+  }
+
+  .skeleton {
+    animation: none;
+  }
+}
+
+@media (max-width: 40rem) {
+  .panel {
+    padding: var(--space-4);
+  }
+
+  .controls {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .addButtons {
+    padding-top: 0;
+  }
+}

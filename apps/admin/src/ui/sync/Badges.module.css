@@ -1,0 +1,79 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 1.5rem;
+  padding: 0 var(--space-2);
+  border: 1px solid currentColor;
+  border-radius: var(--radius-sm);
+  color: var(--muted);
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.running {
+  color: var(--gold);
+}
+
+.succeeded,
+.accepted {
+  color: var(--success);
+}
+
+.partial {
+  color: var(--gold-deep);
+}
+
+.failed {
+  color: var(--danger);
+}
+
+.rejected,
+.superseded {
+  color: var(--dim);
+}
+
+.wikidata {
+  border-color: var(--line-strong);
+  color: var(--body);
+}
+
+/* AI-drafted: its own calm hue and a dashed edge, so it reads as "drafted", never as an error. */
+.llm {
+  border-style: dashed;
+  background: var(--info-bg);
+  color: var(--info);
+}
+
+.method {
+  border-color: var(--line-strong);
+  color: var(--body);
+}
+
+.source {
+  border-color: var(--line-strong);
+  color: var(--body);
+}
+
+.source[data-kind="web"] {
+  border-style: dashed;
+}
+
+.dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.running .dot {
+  animation: pulse 1.6s var(--ease) infinite;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.3;
+  }
+}

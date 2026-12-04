@@ -1,0 +1,72 @@
+# Local stack: Postgres + the api.
+#
+#   docker compose up -d     # db, then api: the api container applies pending migrations and starts on :4000
+#   npm run docker:seed      # one-off: load canonical content + admin user (overwrites edits to seeded rows)
+#   docker compose down
+#
+# Secrets come from apps/api/.env (copy apps/api/.env.example). Inside the network the api reaches
+# Postgres at db:5432, so DATABASE_URL from that file is overridden here.
+
+x-api: &api-base
+  image: srb-api:local
+  env_file:
+    - path: apps/api/.env
+      required: true
+
+x-database-url: &database-url postgresql://${POSTGRES_USER:-srb}:${POSTGRES_PASSWORD:-srb_dev_password}@db:5432/${POSTGRES_DB:-srb}
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-srb}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-srb_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-srb}
+    ports:
+      - "${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-srb} -d ${POSTGRES_DB:-srb}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Runs `node dist/migrate.js` (pending migrations) and then the server; a failed migration
+  # stops the container before it serves traffic.
+  api:
+    <<: *api-base
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    environment:
+      DATABASE_URL: *database-url
+      PORT: "4000"
+      # The web app runs on the host during development; reach it through the host gateway.
+      WEB_REVALIDATE_URL: ${WEB_REVALIDATE_URL:-http://host.docker.internal:3000/api/revalidate}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "${API_PORT:-4000}:4000"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # Opt-in: `docker compose run --rm seed`. Not started by `up` (profile), because seeding
+  # upserts the canonical content over admin edits to seeded rows. Waits for the api to be
+  # healthy, i.e. for migrations to have run.
+  seed:
+    <<: *api-base
+    command: ["node", "dist/seed.js"]
+    environment:
+      DATABASE_URL: *database-url
+    depends_on:
+      api:
+        condition: service_healthy
+    profiles: ["seed"]
+    restart: "no"
+
+volumes:
+  db-data:
