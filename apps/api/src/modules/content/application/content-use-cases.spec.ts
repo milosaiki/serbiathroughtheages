@@ -55,6 +55,10 @@ const battle: BattleCreate = {
   serbianSide: 'Nemanja',
   opponent: 'Byzantium',
   summary: 'Isaac II defeats Nemanja.',
+  background: null,
+  course: null,
+  aftermath: null,
+  facts: [],
 };
 
 async function caught(promise: Promise<unknown>): Promise<unknown> {

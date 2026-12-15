@@ -24,7 +24,7 @@ export type EraText = {
   summary?: string;
   /** Neighbour labels, matched to `neighbors` by index. */
   neighbors?: string[];
-  /** Replaces `events` as a whole. */
+  /** Serbian `events`, paired with the English ones in order by year; unpaired English events stay English. */
   events?: EraEvent[];
 };
 
@@ -49,6 +49,11 @@ export type BattleText = {
   serbianSide?: string;
   opponent?: string;
   summary?: string;
+  background?: string;
+  course?: string;
+  aftermath?: string;
+  /** Replaces `facts` as a whole. */
+  facts?: string[];
 };
 
 export type ReignText = { label?: string; note?: string; title?: string; text?: string };
@@ -138,8 +143,36 @@ function pickAt(base: string, overlay: string[] | undefined, index: number, scri
   return script(overlay?.[index] ?? base);
 }
 
+/** The first 3–4 digit number in a year label ("1250s" and "1250-их" both give "1250"), else the label. */
+function eventYearKey(year: string): string {
+  return /(?<!\d)\d{3,4}(?!\d)/.exec(year)?.[0] ?? year.trim();
+}
+
+/**
+ * Pairs each English event, in order, with the next Serbian event of the same year. An English event
+ * with no Serbian pair (e.g. one accepted from wiki-sync after the list was translated) stays in English
+ * instead of disappearing; a Serbian event whose English original is gone is dropped.
+ */
+function localizeEvents(events: EraEvent[], overlay: EraEvent[] | undefined): EraEvent[] {
+  if (overlay === undefined) {
+    return events;
+  }
+
+  let next = 0;
+  return events.map((event) => {
+    const key = eventYearKey(event.year);
+    const match = overlay.findIndex((sr, i) => i >= next && eventYearKey(sr.year) === key);
+    if (match === -1) {
+      return event;
+    }
+
+    next = match + 1;
+    return overlay[match];
+  });
+}
+
 function localizeEra(era: Era, sr: EraText | undefined, script: Script): Era {
-  const events = sr?.events ?? era.events;
+  const events = localizeEvents(era.events, sr?.events);
   return {
     ...era,
     short: pick(era.short, sr?.short, script),
@@ -180,6 +213,10 @@ function localizeBattle(battle: Battle, sr: BattleText | undefined, script: Scri
     serbianSide: pick(battle.serbianSide, sr?.serbianSide, script),
     opponent: pick(battle.opponent, sr?.opponent, script),
     summary: pick(battle.summary, sr?.summary, script),
+    background: pickNullable(battle.background, sr?.background, script),
+    course: pickNullable(battle.course, sr?.course, script),
+    aftermath: pickNullable(battle.aftermath, sr?.aftermath, script),
+    facts: (sr?.facts ?? battle.facts).map(script),
   };
 }
 

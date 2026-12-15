@@ -55,7 +55,19 @@ const personTranslations = translationsOf(
 );
 
 const battleTranslations = translationsOf(
-  z.strictObject({ dateLabel: tr, name: tr, place: tr, result: tr, serbianSide: tr, opponent: tr, summary: tr }),
+  z.strictObject({
+    dateLabel: tr,
+    name: tr,
+    place: tr,
+    result: tr,
+    serbianSide: tr,
+    opponent: tr,
+    summary: tr,
+    background: tr,
+    course: tr,
+    aftermath: tr,
+    facts: trList,
+  }),
 );
 
 const reignTranslations = translationsOf(z.strictObject({ label: tr, note: tr, title: tr, text: tr }));
@@ -120,6 +132,10 @@ const battleBase = z.strictObject({
   serbianSide: text,
   opponent: text,
   summary: text,
+  background: optionalText,
+  course: optionalText,
+  aftermath: optionalText,
+  facts: z.array(text),
   translations: battleTranslations,
 });
 

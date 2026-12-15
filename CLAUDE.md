@@ -13,6 +13,7 @@ An interactive atlas of Serbian statehood. There are three apps and two shared p
 ## Canonical Paths
 
 - API contract (HTTP behaviour): `docs/api-contract.md`
+- Production deployment (Supabase, Render, Vercel): `docs/deployment.md`
 - Shared types and schemas: `packages/contracts/src/{content,schemas,api}.ts`
 - Prisma schema and migrations: `apps/api/prisma/schema.prisma`, `apps/api/prisma/migrations/`
 - DB seed script: `apps/api/prisma/seed.ts` (reads `@srb/seed/atlas.json`)

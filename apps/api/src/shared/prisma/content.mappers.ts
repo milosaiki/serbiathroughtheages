@@ -110,6 +110,10 @@ export function toBattle(r: BattleRow): Battle {
     serbianSide: r.serbianSide,
     opponent: r.opponent,
     summary: r.summary,
+    background: r.background,
+    course: r.course,
+    aftermath: r.aftermath,
+    facts: r.facts,
     translations: fromJson<Battle['translations']>(r.translations),
   };
 }
@@ -223,6 +227,10 @@ export function battleColumns(b: Omit<Battle, 'id'>) {
     serbianSide: b.serbianSide,
     opponent: b.opponent,
     summary: b.summary,
+    background: b.background,
+    course: b.course,
+    aftermath: b.aftermath,
+    facts: b.facts,
     translations: b.translations,
   } satisfies Omit<Prisma.BattleUncheckedCreateInput, 'id'>;
 }

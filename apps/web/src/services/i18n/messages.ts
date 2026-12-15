@@ -32,6 +32,9 @@ export type Messages = {
     previousEra: string;
     view: string;
     viewAria: string;
+    zoomIn: string;
+    zoomOut: string;
+    zoomReset: string;
     views: Record<MapViewId, string>;
     noStateYears: string;
     noStateTitle: string;
@@ -56,6 +59,10 @@ export type Messages = {
     opponent: string;
     outsideMap: string;
     whatHappened: string;
+    background: string;
+    course: string;
+    aftermath: string;
+    keyFacts: string;
     ruler: string;
     tookPart: string;
     sameReign: string;

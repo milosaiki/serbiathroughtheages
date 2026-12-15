@@ -72,6 +72,10 @@ export function sampleAtlas(): Atlas {
         serbianSide: 'Nemanja',
         opponent: 'Tihomir',
         summary: 'Nemanja defeats his brothers.',
+        background: null,
+        course: null,
+        aftermath: null,
+        facts: [],
       },
     ],
     reigns: [

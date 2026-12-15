@@ -153,7 +153,7 @@ describe("battles", () => {
   it("treats blank coordinates as null and the checkbox as a boolean", () => {
     const result = validateCreate("battles", formData({ ...battle, notUnderRule: "on" }));
 
-    expect(result.ok && result.payload).toMatchObject({ lon: null, lat: null, notUnderRule: true, participants: ["lazar", "milos-obilic"], year: 1389 });
+    expect(result.ok && result.payload).toMatchObject({ lon: null, lat: null, notUnderRule: true, participants: ["lazar", "milos-obilic"], year: 1389, background: null, facts: [] });
   });
 
   it("requires both coordinates together and a chosen participant", () => {

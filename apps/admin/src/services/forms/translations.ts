@@ -101,6 +101,10 @@ export function battleTranslations(form: FormReader, mode: FormMode) {
     serbianSide: text(form, "serbianSide"),
     opponent: text(form, "opponent"),
     summary: text(form, "summary"),
+    background: text(form, "background"),
+    course: text(form, "course"),
+    aftermath: text(form, "aftermath"),
+    facts: strings(form, "facts"),
   });
 }
 

@@ -19,6 +19,8 @@ export type PlaceCardVM = { id: string; name: string; kind: PlaceKind; years: st
 export type MapProps = {
   locale: Locale;
   stageRef: React.RefObject<HTMLDivElement | null>;
+  /** The reader's pan/zoom layer, driven by useMapCamera outside React. */
+  camRef: React.RefObject<HTMLDivElement | null>;
   reducedMotion: boolean;
   view: MapView;
   pan: { x: number; y: number };
@@ -51,6 +53,9 @@ export type MapProps = {
   onToggleGhost: () => void;
   onToggleModern: () => void;
   onCycleView: () => void;
+  onZoomIn: () => void;
+  onZoomOut: () => void;
+  onZoomReset: () => void;
 };
 
 const CROSS = (
@@ -159,6 +164,7 @@ function Pins({ p }: { p: MapProps }) {
 }
 
 function Hud({ p }: { p: MapProps }) {
+  const m = getMessages(p.locale).map;
   return (
     <>
       <div className="map-hud" style={{ left: 18, top: 16, display: "flex", gap: 14, alignItems: "center", maxWidth: "70%", pointerEvents: "none" }}>
@@ -177,6 +183,11 @@ function Hud({ p }: { p: MapProps }) {
       </div>
       <div className="map-hud" aria-hidden="true" style={{ right: 18, top: 16, width: 40, height: 40, display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid color-mix(in srgb, var(--gold) 45%, transparent)", borderRadius: 99, background: "color-mix(in srgb, var(--bg) 70%, transparent)" }}>
         <svg width="26" height="26" viewBox="0 0 30 30" style={{ transform: `rotate(${p.view.north}deg)`, transition: "transform .8s var(--ease)" }}><path d="M15 3 18.5 15h-7z" style={{ fill: "var(--gold-deep)" }} /><path d="M15 27 11.5 15h7z" style={{ fill: "color-mix(in srgb, var(--text) 35%, var(--bg))" }} /></svg>
+      </div>
+      <div className="map-hud map-zoom">
+        <button type="button" className="ctl" aria-label={m.zoomIn} title={m.zoomIn} onClick={p.onZoomIn}><Icon name="plus" size={16} /></button>
+        <button type="button" className="ctl" aria-label={m.zoomOut} title={m.zoomOut} onClick={p.onZoomOut}><Icon name="minus" size={16} /></button>
+        <button type="button" className="ctl" aria-label={m.zoomReset} title={m.zoomReset} onClick={p.onZoomReset}><Icon name="fit" size={16} /></button>
       </div>
     </>
   );
@@ -231,11 +242,13 @@ export default function Map(p: MapProps) {
     <section aria-label={m.label} className="mapcol">
       <p className="vh">{format(m.summary, { years: p.yearsLabel })}</p>
       <div ref={p.stageRef} className="stage">
-        <div className="plane" style={{ left: "50%", top: "53%", width: p.view.width, transform: `translate(-50%, -50%) ${p.view.rotation} translate(${p.pan.x.toFixed(2)}%, ${p.pan.y.toFixed(2)}%)` }}>
-          <Terrain p={p} />
-          <Labels p={p} />
-          <Places p={p} />
-          <Pins p={p} />
+        <div ref={p.camRef} className="cam">
+          <div className="plane" style={{ left: "50%", top: "53%", width: p.view.width, transform: `translate(-50%, -50%) ${p.view.rotation} translate(${p.pan.x.toFixed(2)}%, ${p.pan.y.toFixed(2)}%)` }}>
+            <Terrain p={p} />
+            <Labels p={p} />
+            <Places p={p} />
+            <Pins p={p} />
+          </div>
         </div>
         <Hud p={p} />
         <AnimatePresence>

@@ -276,6 +276,10 @@ describe('AcceptSuggestionUseCase (through the real content use cases)', () => {
     serbianSide: 'Nemanja',
     opponent: 'Byzantium',
     summary: 'Isaac II defeats Nemanja.',
+    background: null,
+    course: null,
+    aftermath: null,
+    facts: [],
   };
 
   it('create: validates the completed payload, creates through the content use case and links the page', async () => {

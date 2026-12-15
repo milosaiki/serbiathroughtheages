@@ -58,6 +58,38 @@ describe('AtlasSnapshot editions', () => {
     expect(atlas.eras[0].events[0].text).toBe('Nemanja preuzima vlast');
   });
 
+  it('keeps events added after the Serbian list was written, in English', () => {
+    const atlas = sampleAtlas();
+    atlas.eras[0] = {
+      ...atlas.eras[0],
+      events: [
+        { year: '1166', text: 'Nemanja takes power' },
+        { year: '1166', text: 'Nemanja moves to Ras' },
+        { year: '1190s', text: 'Studenica is built' },
+        { year: '1196', text: 'Nemanja abdicates' },
+      ],
+      translations: {
+        sr: {
+          events: [
+            { year: '1166', text: 'Немања преузима власт' },
+            { year: '1190-их', text: 'Подигнута Студеница' },
+            { year: '1202', text: 'Догађај којег више нема на енглеском' },
+          ],
+        },
+      },
+    };
+
+    const events = parse(AtlasSnapshot.of(atlas).edition('sr-Cyrl').json)
+      .eras[0].events;
+
+    expect(events).toEqual([
+      { year: '1166', text: 'Немања преузима власт' },
+      { year: '1166', text: 'Nemanja moves to Ras' },
+      { year: '1190-их', text: 'Подигнута Студеница' },
+      { year: '1196', text: 'Nemanja abdicates' },
+    ]);
+  });
+
   it('gives each locale its own version and memoizes it', () => {
     const versions = new Set(
       (['en', 'sr-Cyrl', 'sr-Latn'] as const).map(

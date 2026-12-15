@@ -91,7 +91,27 @@ p { text-wrap: pretty; }
 .eyebrow { font-family: var(--font-mono); font-size: 12px; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); }
 .muted { color: var(--muted); }
 .rule { height: 3px; background: repeating-linear-gradient(90deg, var(--gold-deep) 0 6px, transparent 6px 9px); opacity: 0.8; }
-.hscroll { overflow-x: auto; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--gold) 30%, var(--bg)) transparent; }
+/* Horizontal rows: no scrollbar (it collided with the active chip's underline); drag with the mouse (useDragScroll), swipe on touch. */
+.hscroll { overflow-x: auto; scrollbar-width: none; }
+.hscroll::-webkit-scrollbar { display: none; }
+.hscroll[data-dragging], .hscroll[data-dragging] * { cursor: grabbing; user-select: none; }
+@media (hover: hover) and (pointer: fine) { .hscroll { cursor: grab; } }
+/* Edge fades say "more this way": a scroll-driven animation fades only the side that still has content; a row that fits has no timeline, so no fade. */
+@property --fade-l { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --fade-r { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@keyframes hscroll-fade {
+  from { --fade-l: 0px; --fade-r: 48px; }
+  8% { --fade-l: 48px; }
+  92% { --fade-r: 48px; }
+  to { --fade-l: 48px; --fade-r: 0px; }
+}
+@supports (animation-timeline: scroll()) {
+  .hscroll {
+    mask-image: linear-gradient(to right, transparent, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent);
+    animation: hscroll-fade linear both;
+    animation-timeline: scroll(self inline);
+  }
+}
 .page { max-width: 1520px; margin: 0 auto; padding: 0 var(--gutter) 96px; }
 .skip { position: absolute; left: -9999px; }
 .skip:focus { left: 16px; top: 16px; z-index: 100; background: var(--gold-deep); color: var(--on-accent); padding: 8px 12px; }
@@ -279,6 +299,13 @@ p { text-wrap: pretty; }
 .map-hud { position: absolute; z-index: 3; }
 .map-meta { position: absolute; z-index: 3; left: 18px; right: 18px; bottom: 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px; }
 .map-toggles { display: flex; flex-wrap: wrap; gap: 12px; }
+/* Reader pan/zoom over the era camera (hooks/useMapCamera). Scales around the plane's centre; touch-action is set from JS. */
+.cam { position: absolute; inset: 0; transform-style: preserve-3d; transform-origin: 50% 53%; pointer-events: none; cursor: grab; user-select: none; -webkit-user-select: none; touch-action: pan-y; }
+.cam > .plane { pointer-events: auto; }
+.cam[data-moving] { cursor: grabbing; }
+.cam[data-easing] { transition: transform 0.35s var(--ease); }
+.map-zoom { right: 18px; top: 66px; display: flex; flex-direction: column; gap: 6px; }
+.map-zoom .ctl { min-width: 40px; min-height: 40px; padding: 0; background: color-mix(in srgb, var(--bg) 70%, transparent); }
 
 /* Places of interest */
 .poi { display: flex; flex-direction: column; align-items: center; background: none; border: 0; padding: 0; cursor: pointer; color: var(--text); }
@@ -319,15 +346,21 @@ p { text-wrap: pretty; }
   .tick.minor { display: none; }
   .step { min-height: 64vh; padding-left: 18px; }
   .brand-sub { display: none !important; }
-  .nav { gap: 18px; }
-  .header-end { gap: 4px 18px; }
-  .langs { padding-left: 12px; }
+  /* Two rows: brand + languages, then the sections as full-width tabs. `contents` lifts nav and langs into the header grid. */
+  .header { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 8px; padding: 10px var(--gutter) 0; }
+  .header-end { display: contents; }
+  .brand { gap: 12px; min-width: 0; }
+  .brand-title { font-size: 14px; letter-spacing: 0.16em; }
+  .langs { grid-column: 2; grid-row: 1; padding: 0; border: 0; }
+  .lang { min-width: 34px; padding: 0 4px; }
+  .nav { grid-column: 1 / -1; justify-content: space-between; gap: 0; border-top: 1px solid var(--line); }
+  .navline { bottom: 0; }
 }
 
 /* Reduced motion: the camera, billboards and looping cues stop moving; colour, opacity and focus changes still ease, so state stays legible. */
 @media (prefers-reduced-motion: reduce) {
   .bob, .mk, .skel, .gen { animation: none; }
-  .plane, .bb, .brow, .phead, .poi-ico, .pin .lbl, .poi-name, .med, .step-bar { transition-property: opacity, color, background-color, border-color, filter; }
+  .cam, .plane, .bb, .brow, .phead, .poi-ico, .pin .lbl, .poi-name, .med, .step-bar { transition-property: opacity, color, background-color, border-color, filter; }
   .pin:hover .phead, .pin:focus-visible .phead, .pin.hl .phead { transform: rotate(45deg); }
   .who:hover .med, .tnode:hover .med, .poi:hover .poi-ico, .poi[aria-pressed="true"] .poi-ico { transform: none; }
   .brow:hover { padding-left: 0; }

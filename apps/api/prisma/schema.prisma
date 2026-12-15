@@ -89,6 +89,10 @@ model Battle {
   serbianSide  String   @map("serbian_side")
   opponent     String
   summary      String
+  background   String?
+  course       String?
+  aftermath    String?
+  facts        String[] @default([])
   /// Serbian (Cyrillic) overlay of the text fields: {"sr": {...}}, see @srb/contracts i18n.ts
   translations Json     @default("{}")
   createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz

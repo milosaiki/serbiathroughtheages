@@ -75,6 +75,10 @@ export type Battle = {
   serbianSide: string;
   opponent: string;
   summary: string;
+  background: string | null;
+  course: string | null;
+  aftermath: string | null;
+  facts: string[];
   /** Stored translations; the admin api returns them, the localized atlas never does. */
   translations?: Translations<BattleText>;
 };

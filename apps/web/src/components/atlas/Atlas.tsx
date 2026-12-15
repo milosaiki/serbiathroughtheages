@@ -10,6 +10,7 @@ import { useAutoplay } from "@/hooks/useAutoplay";
 import { useTerritory } from "@/hooks/useTerritory";
 import { usePlacePopover } from "@/hooks/usePlacePopover";
 import { useRulerScrub } from "@/hooks/useRulerScrub";
+import { useMapCamera } from "@/hooks/useMapCamera";
 import { useDrawerStore } from "@/store/drawerStore";
 import { useApplyTone } from "@/components/tone/ToneSync";
 import { eraIndex, findBattle, firstReignOfEra, previousBorderEra, reignOfBattle } from "@/services/history/selectors";
@@ -62,6 +63,7 @@ export default function Atlas({ locale, atlas }: AtlasProps) {
   const territory = useTerritory(layers.era, reducedMotion);
   const visibleSelection = places.some((p) => p.id === selectedPlace) ? selectedPlace : null;
   const popover = usePlacePopover(visibleSelection, () => setSelectedPlace(null));
+  const camera = useMapCamera();
 
   function selectEra(id: string) {
     autoplay.stop();
@@ -76,6 +78,7 @@ export default function Atlas({ locale, atlas }: AtlasProps) {
       steps={steps}
       map={{
         stageRef: popover.stageRef,
+        camRef: camera.camRef,
         reducedMotion,
         view: mapView(viewId),
         pan,
@@ -105,6 +108,9 @@ export default function Atlas({ locale, atlas }: AtlasProps) {
         onToggleGhost: () => setShowGhost((v) => !v),
         onToggleModern: () => setShowModern((v) => !v),
         onCycleView: () => setViewId((v) => nextView(v)),
+        onZoomIn: camera.zoomIn,
+        onZoomOut: camera.zoomOut,
+        onZoomReset: camera.reset,
       }}
       onBandClick={scrub.onBandClick}
       onPrev={() => scrollTo(active - 1)}

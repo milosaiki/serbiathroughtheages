@@ -3,6 +3,7 @@ import "../styles";
 import Nav from "@/components/nav/Nav";
 import Person from "@/components/people/person/Person";
 import MediaFallback from "@/components/media/MediaFallback";
+import DragScroll from "@/components/scroll/DragScroll";
 import MotionProvider from "@/components/motion/MotionProvider";
 import { eraArmsById } from "@/services/history/media";
 import { siteUrl } from "@/services/config/serverConfig";
@@ -40,6 +41,7 @@ export default async function RootLayout({ children, params }: LayoutProps) {
           <main id="main">{children}</main>
           <Person locale={locale} atlas={atlas} />
           <MediaFallback />
+          <DragScroll />
         </MotionProvider>
       </body>
     </html>

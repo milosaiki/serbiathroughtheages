@@ -5,7 +5,7 @@ import Repeater from "@/components/repeater/Repeater";
 import { enumOptions } from "@/services/resources/labels";
 import { CheckboxField, NumberField, SelectField, TextArea, TextField } from "@/ui/form/Field";
 import { IdField, Section } from "@/ui/resources/resource/fields/Section";
-import { SerbianSection, SrArea, SrText } from "@/ui/resources/resource/fields/Serbian";
+import { SerbianSection, SrArea, SrText, srName } from "@/ui/resources/resource/fields/Serbian";
 
 type BattleFieldsProps = { entity: Partial<Battle> | null; options: ReferenceOptions; errors: FieldErrors; mode: FormMode };
 
@@ -47,6 +47,21 @@ export default function BattleFields({ entity, options, errors, mode }: BattleFi
         />
       </Section>
 
+      <Section title="Details">
+        <TextArea name="background" label="Background" defaultValue={entity?.background} error={errors.background} rows={5} optional />
+        <TextArea name="course" label="Course of the battle" defaultValue={entity?.course} error={errors.course} rows={5} optional />
+        <TextArea name="aftermath" label="Aftermath" defaultValue={entity?.aftermath} error={errors.aftermath} rows={5} optional />
+        <Repeater<string>
+          name="facts"
+          legend="Key facts"
+          itemLabel="fact"
+          hint="One per row, e.g. Commanders: Prince Lazar; Sultan Murad I"
+          items={entity?.facts ?? []}
+          error={errors.facts}
+          renderRow={(item, row) => <TextField name={row} label="Fact" defaultValue={item} error={errors[row]} wide />}
+        />
+      </Section>
+
       <SerbianSection>
         <SrText field="name" label="Name" value={sr?.name} errors={errors} wide />
         <SrText field="dateLabel" label="Date label" value={sr?.dateLabel} errors={errors} />
@@ -55,6 +70,18 @@ export default function BattleFields({ entity, options, errors, mode }: BattleFi
         <SrText field="opponent" label="Opponent" value={sr?.opponent} errors={errors} />
         <SrText field="result" label="Result" value={sr?.result} errors={errors} />
         <SrArea field="summary" label="Summary" value={sr?.summary} errors={errors} rows={5} />
+        <SrArea field="background" label="Background" value={sr?.background} errors={errors} rows={5} />
+        <SrArea field="course" label="Course of the battle" value={sr?.course} errors={errors} rows={5} />
+        <SrArea field="aftermath" label="Aftermath" value={sr?.aftermath} errors={errors} rows={5} />
+        <Repeater<string>
+          name={srName("facts")}
+          legend="Key facts"
+          itemLabel="fact"
+          hint="When this list has any facts it replaces the English list as a whole."
+          items={sr?.facts ?? []}
+          error={errors[srName("facts")]}
+          renderRow={(item, row) => <TextField name={row} label="Fact" defaultValue={item} error={errors[row]} lang="sr-Cyrl" wide />}
+        />
       </SerbianSection>
     </>
   );

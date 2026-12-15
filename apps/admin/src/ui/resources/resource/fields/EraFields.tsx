@@ -83,7 +83,7 @@ export default function EraFields({ entity, options, errors, mode }: EraFieldsPr
           name={srName("events")}
           legend="Timeline events"
           itemLabel="event"
-          hint="When this list has any events it replaces the English list as a whole."
+          hint="Each event pairs with the next English event of the same year, in order. An English event without a Serbian pair is shown in English."
           items={sr?.events ?? []}
           error={errors[srName("events")]}
           renderRow={(item, row) => (

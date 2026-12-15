@@ -1,5 +1,5 @@
 import type { FormMode } from "@/types/resource";
-import { type FormReader, type ParsedForm, readChoice, readFlag, readNullableNumber, readNumber, readRows, readText } from "@/services/forms/fields";
+import { type FormReader, type ParsedForm, readChoice, readFlag, readNullableNumber, readNullableText, readNumber, readRows, readText } from "@/services/forms/fields";
 import { battleTranslations } from "@/services/forms/translations";
 
 export function parseBattleForm(form: FormReader, mode: FormMode): ParsedForm {
@@ -19,6 +19,10 @@ export function parseBattleForm(form: FormReader, mode: FormMode): ParsedForm {
     serbianSide: readText(form, "serbianSide"),
     opponent: readText(form, "opponent"),
     summary: readText(form, "summary"),
+    background: readNullableText(form, "background"),
+    course: readNullableText(form, "course"),
+    aftermath: readNullableText(form, "aftermath"),
+    facts: readRows(form, "facts", (row) => readText(form, row)),
     ...battleTranslations(form, mode),
   };
 

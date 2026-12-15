@@ -1,8 +1,9 @@
 import type { Atlas, Battle } from "@/types/history";
-import type { BattleDetailVM } from "@/ui/battles/battle/Battle";
+import type { BattleDetailVM, BattleSectionKey } from "@/ui/battles/battle/Battle";
 import { ringToPoints, toPercent } from "@/services/geo/projection";
 import { battlesInReign, findEra, neighbourBattles, previousBorderEra, eraIndex, reignOfBattle } from "./selectors";
 
+const SECTION_KEYS: BattleSectionKey[] = ["background", "course", "aftermath"];
 const MINI_MAP_CITIES = ["belgrade", "nis", "skopje", "prizren", "dubrovnik", "thessaloniki", "smederevo", "krusevac", "ras"];
 
 function borderFor(atlas: Atlas, battle: Battle): string {
@@ -28,6 +29,8 @@ export function battleDetail(atlas: Atlas, battle: Battle): BattleDetailVM {
     serbianSide: battle.serbianSide,
     opponent: battle.opponent,
     summary: battle.summary,
+    sections: SECTION_KEYS.flatMap((key) => (battle[key] ? [{ key, text: battle[key] }] : [])),
+    facts: battle.facts,
     eraLabel: era ? `${era.name} · ${era.yearsLabel}` : "",
     map: hasCoords
       ? {

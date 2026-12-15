@@ -6,6 +6,8 @@ import Icon from "@/ui/icon/Icon";
 import { type Locale, localePath } from "@/services/i18n/locales";
 import { getMessages } from "@/services/i18n/messages";
 
+export type BattleSectionKey = "background" | "course" | "aftermath";
+
 export type BattleDetailVM = {
   id: string;
   name: string;
@@ -16,6 +18,8 @@ export type BattleDetailVM = {
   serbianSide: string;
   opponent: string;
   summary: string;
+  sections: { key: BattleSectionKey; text: string }[];
+  facts: string[];
   eraLabel: string;
   map: { x: number; y: number; border: string; cities: { id: string; name: string; x: number; y: number }[] } | null;
   sameReign: { id: string; year: number; name: string; tone: Tone; result: string }[];
@@ -86,8 +90,27 @@ export default function Battle({ locale, battle: b, rulerSlot, peopleSlot }: Bat
               <div className="eyebrow">{m.whatHappened}</div>
               <p className="disp" style={{ fontSize: "clamp(22px, 2.2vw, 28px)", lineHeight: 1.45, margin: "14px 0 0" }}>{b.summary}</p>
             </div>
+            {b.sections.map((s) => (
+              <section key={s.key} style={{ marginTop: 32, maxWidth: 760 }}>
+                <h2 className="eyebrow" style={{ margin: 0 }}>{m[s.key]}</h2>
+                <p style={{ fontSize: 16, lineHeight: 1.75, color: "var(--body)", margin: "12px 0 0" }}>{s.text}</p>
+              </section>
+            ))}
           </div>
           <aside style={{ flex: "1 1 340px", minWidth: 0, display: "flex", flexDirection: "column", gap: 36 }}>
+            {b.facts.length > 0 ? (
+              <section>
+                <h2 className="eyebrow" style={{ margin: "0 0 8px" }}>{m.keyFacts}</h2>
+                <ul style={{ margin: 0, padding: 0, listStyle: "none" }}>
+                  {b.facts.map((f) => (
+                    <li key={f} style={{ display: "flex", gap: 12, padding: "8px 0", fontSize: 14.5, lineHeight: 1.55, color: "var(--body)" }}>
+                      <span aria-hidden="true" style={{ width: 6, height: 6, transform: "rotate(45deg)", background: "var(--gold-deep)", marginTop: 8, flex: "0 0 auto" }} />
+                      <span>{f}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
             {rulerSlot ? <section><div className="eyebrow" style={{ marginBottom: 8 }}>{m.ruler}</div>{rulerSlot}</section> : null}
             {peopleSlot ? <section><div className="eyebrow" style={{ marginBottom: 8 }}>{m.tookPart}</div>{peopleSlot}</section> : null}
             {b.sameReign.length > 0 ? (
