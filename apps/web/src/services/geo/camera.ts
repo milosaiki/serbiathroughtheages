@@ -4,7 +4,9 @@ export type Point = { x: number; y: number };
 export type Size = { width: number; height: number };
 
 export const MIN_SCALE = 1;
-export const MAX_SCALE = 4;
+export const MAX_SCALE = 6;
+/** From here in, places and battles have room to show their names without hovering. */
+const NAMES_SCALE = 2.2;
 export const HOME: Camera = { x: 0, y: 0, scale: 1 };
 /** Where the map plane sits in the stage (`.plane` left/top in Map.tsx); `.cam` scales around it. */
 const ORIGIN: Point = { x: 0.5, y: 0.53 };
@@ -28,6 +30,12 @@ export function zoomAt(cam: Camera, scale: number, at: Point, size: Size): Camer
   const cx = at.x - size.width * ORIGIN.x;
   const cy = at.y - size.height * ORIGIN.y;
   return clampCamera({ scale: next, x: cx - k * (cx - cam.x), y: cy - k * (cy - cam.y) }, size);
+}
+
+export type ZoomLevel = "overview" | "names";
+
+export function zoomLevel(scale: number): ZoomLevel {
+  return scale < NAMES_SCALE ? "overview" : "names";
 }
 
 export function cameraTransform(cam: Camera): string {

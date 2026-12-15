@@ -235,20 +235,22 @@ p { text-wrap: pretty; }
 /* Map */
 .stage { position: relative; width: 100%; overflow: hidden; perspective: 1700px; perspective-origin: 50% 18%; background: radial-gradient(ellipse 70% 65% at 50% 52%, var(--stage) 0%, var(--bg) 75%); }
 .plane { position: absolute; aspect-ratio: 608 / 457.6; transform-style: preserve-3d; transition: transform 0.9s var(--ease), width 0.9s var(--ease), top 0.9s var(--ease); }
-.plane > img, .plane > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+/* Laid out at the zoomed size, then scaled back for .cam to scale up: Chrome never rasters a layer under perspective above 1x, so scaling alone would stretch pixels. */
+.plane > img, .plane > svg { position: absolute; left: 0; top: 0; width: calc(100% * var(--z)); height: calc(100% * var(--z)); max-width: none; transform: scale(calc(1 / var(--z))); transform-origin: 0 0; display: block; pointer-events: none; }
 .plane > img { filter: var(--relief-filter); transition: filter 0.9s ease; }
 .slab { position: absolute; }
 .s-b { left: 0; top: 100%; width: 100%; height: 14px; transform-origin: top; transform: rotateX(-90deg); background: linear-gradient(color-mix(in srgb, var(--stage), #fff 10%), color-mix(in srgb, var(--bg), #000 20%)); }
 .s-t { left: 0; bottom: 100%; width: 100%; height: 14px; transform-origin: bottom; transform: rotateX(90deg); background: color-mix(in srgb, var(--bg), #000 20%); }
 .s-l { top: 0; left: 0; width: 14px; height: 100%; transform-origin: left; transform: rotateY(90deg); background: color-mix(in srgb, var(--panel), #000 8%); }
 .s-r { top: 0; right: 0; width: 14px; height: 100%; transform-origin: right; transform: rotateY(-90deg); background: color-mix(in srgb, var(--bg), #000 20%); }
-.plane > svg.lift { transform: translateZ(7px); }
+.plane > svg.lift { transform: translateZ(calc(7px / var(--z))) scale(calc(1 / var(--z))); }
 .fade-svg { transition: opacity 0.5s ease, fill-opacity 0.5s ease, stroke-opacity 0.5s ease; }
 .anchor { position: absolute; width: 0; height: 0; transform-style: preserve-3d; }
 .bb { position: absolute; left: 0; bottom: 0; width: 0; height: 0; transform-origin: 0 0; transform-style: preserve-3d; transition: transform 0.9s var(--ease); }
-.bb > * { position: absolute; left: 0; bottom: 0; translate: -50% 0; }
+.bb > * { position: absolute; left: 0; bottom: 0; translate: -50% 0; scale: calc(1 / var(--z)); transform-origin: 50% 100%; }
 .citylbl { white-space: nowrap; font-size: 12px; font-weight: 600; color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9), 0 0 8px rgba(0, 0, 0, 0.6); padding-bottom: 7px; pointer-events: none; }
 .citylbl.cap { font-family: var(--font-disp); font-weight: 400; font-size: 15px; color: #f3e3b5; }
+.gdot, .pshadow { scale: calc(1 / var(--z)); }
 .gdot { position: absolute; left: -3px; top: -3px; width: 6px; height: 6px; border-radius: 99px; background: #fff; box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.8); }
 .gdot.cap { left: -5px; top: -5px; width: 10px; height: 10px; background: var(--gold-deep); box-shadow: 0 0 0 2px #120b08, 0 0 0 3.5px var(--gold-hi); }
 .nblbl { white-space: nowrap; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(255, 255, 255, 0.88); text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9); pointer-events: none; }
@@ -261,6 +263,8 @@ p { text-wrap: pretty; }
 .pin:hover .phead, .pin:focus-visible .phead, .pin.hl .phead { background: var(--gold-hi); transform: rotate(45deg) scale(1.15); }
 .stalk { width: 2px; height: 22px; margin-top: 4px; background: linear-gradient(var(--gold), color-mix(in srgb, var(--gold) 10%, transparent)); }
 .pin .lbl { position: absolute; left: 26px; top: 2px; white-space: nowrap; background: var(--bg); border: 1px solid color-mix(in srgb, var(--gold) 50%, transparent); color: var(--text); font-size: 12px; padding: 4px 8px; pointer-events: none; opacity: 0; transform: translateX(-4px); transition: opacity 0.18s ease, transform 0.18s ease; }
+/* Zoomed in, a name fades in once the map (--w) is wide enough to clear its neighbours (--from, services/geo/labels). */
+.cam[data-level="names"] .lbl { opacity: clamp(0, (var(--w) - var(--from)) / 40, 1); transform: none; }
 .pin:hover .lbl, .pin:focus-visible .lbl { opacity: 1; transform: none; }
 .city { position: absolute; display: flex; align-items: center; gap: 5px; transform: translate(-4px, -50%); pointer-events: none; font-size: 11px; color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9); white-space: nowrap; }
 .city .dot { width: 6px; height: 6px; border-radius: 99px; background: #fff; box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.7); }
@@ -299,11 +303,13 @@ p { text-wrap: pretty; }
 .map-hud { position: absolute; z-index: 3; }
 .map-meta { position: absolute; z-index: 3; left: 18px; right: 18px; bottom: 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px; }
 .map-toggles { display: flex; flex-wrap: wrap; gap: 12px; }
+/* The reader's zoom. Registered so it eases in step with .cam's transform; pins, labels and strokes divide by it to keep their size. */
+@property --z { syntax: "<number>"; inherits: true; initial-value: 1; }
 /* Reader pan/zoom over the era camera (hooks/useMapCamera). Scales around the plane's centre; touch-action is set from JS. */
 .cam { position: absolute; inset: 0; transform-style: preserve-3d; transform-origin: 50% 53%; pointer-events: none; cursor: grab; user-select: none; -webkit-user-select: none; touch-action: pan-y; }
 .cam > .plane { pointer-events: auto; }
 .cam[data-moving] { cursor: grabbing; }
-.cam[data-easing] { transition: transform 0.35s var(--ease); }
+.cam[data-easing] { transition: transform 0.35s var(--ease), --z 0.35s var(--ease); }
 .map-zoom { right: 18px; top: 66px; display: flex; flex-direction: column; gap: 6px; }
 .map-zoom .ctl { min-width: 40px; min-height: 40px; padding: 0; background: color-mix(in srgb, var(--bg) 70%, transparent); }
 
@@ -311,8 +317,10 @@ p { text-wrap: pretty; }
 .poi { display: flex; flex-direction: column; align-items: center; background: none; border: 0; padding: 0; cursor: pointer; color: var(--text); }
 .poi::after { content: ""; position: absolute; inset: -6px -10px -2px; }
 .poi-ico { width: 26px; height: 26px; border-radius: 99px; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--bg) 85%, transparent); color: var(--gold); box-shadow: 0 0 0 1px color-mix(in srgb, var(--gold) 55%, transparent), 0 4px 10px rgba(0,0,0,.45); transition: transform .2s var(--ease), background-color .2s ease, color .2s ease; }
-.poi-name { position: absolute; top: 100%; left: 50%; translate: -50% 0; opacity: 0; transform: translateY(-4px); transition: opacity .18s ease, transform .18s ease; pointer-events: none; margin-top: 3px; font-size: 11px; font-weight: 600; white-space: nowrap; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.95), 0 0 6px rgba(0,0,0,.7); }
-.poi:hover .poi-name, .poi:focus-visible .poi-name, .poi[aria-pressed="true"] .poi-name { opacity: 1; transform: none; }
+/* Above the icon: anything below the stem's foot is behind the tilted terrain. */
+.poi-name { position: absolute; bottom: 100%; left: 50%; opacity: 0; transform: translate(-50%, 4px); transition: opacity .18s ease, transform .18s ease; pointer-events: none; margin-bottom: 3px; font-size: 11px; font-weight: 600; white-space: nowrap; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.95), 0 0 6px rgba(0,0,0,.7); }
+.cam[data-level="names"] .poi-name { opacity: clamp(0, (var(--w) - var(--from)) / 40, 1); transform: translate(-50%, 0); }
+.poi:hover .poi-name, .poi:focus-visible .poi-name, .poi[aria-pressed="true"] .poi-name { opacity: 1; transform: translate(-50%, 0); }
 .poi:hover .poi-ico, .poi[aria-pressed="true"] .poi-ico { transform: scale(1.15); background: var(--gold-deep); color: var(--on-accent); }
 .poi-stem { width: 1px; height: 8px; background: color-mix(in srgb, var(--gold) 60%, transparent); }
 .capmark { display: flex; flex-direction: column; align-items: center; pointer-events: none; }
@@ -360,7 +368,7 @@ p { text-wrap: pretty; }
 /* Reduced motion: the camera, billboards and looping cues stop moving; colour, opacity and focus changes still ease, so state stays legible. */
 @media (prefers-reduced-motion: reduce) {
   .bob, .mk, .skel, .gen { animation: none; }
-  .cam, .plane, .bb, .brow, .phead, .poi-ico, .pin .lbl, .poi-name, .med, .step-bar { transition-property: opacity, color, background-color, border-color, filter; }
+  .cam[data-easing], .plane, .bb, .brow, .phead, .poi-ico, .pin .lbl, .poi-name, .med, .step-bar { transition-property: opacity, color, background-color, border-color, filter; }
   .pin:hover .phead, .pin:focus-visible .phead, .pin.hl .phead { transform: rotate(45deg); }
   .who:hover .med, .tnode:hover .med, .poi:hover .poi-ico, .poi[aria-pressed="true"] .poi-ico { transform: none; }
   .brow:hover { padding-left: 0; }

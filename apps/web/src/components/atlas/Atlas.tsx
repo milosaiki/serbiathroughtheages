@@ -18,7 +18,7 @@ import { TONES } from "@/services/history/tone";
 import { cameraPan, mapView, nextView, type MapViewId } from "@/services/geo/view";
 import type { Locale } from "@/services/i18n/locales";
 import { getMessages } from "@/services/i18n/messages";
-import { buildMapLayers, buildRuler, buildSteps, placeCard, visiblePlaces } from "./viewModel";
+import { buildMapLayers, buildRuler, buildSteps, nameRoom, placeCard, visiblePlaces } from "./viewModel";
 
 type AtlasProps = { locale: Locale; atlas: AtlasData };
 
@@ -57,6 +57,7 @@ export default function Atlas({ locale, atlas }: AtlasProps) {
 
   const layers = useMemo(() => buildMapLayers(atlas, eraIdx, reign, focusBattleId ?? null, locale), [atlas, eraIdx, reign, focusBattleId, locale]);
   const places = useMemo(() => visiblePlaces(atlas, reign, layers.cityIds, selectedPlace), [atlas, reign, layers.cityIds, selectedPlace]);
+  const nameFrom = useMemo(() => nameRoom(layers.cities, layers.pins, places), [layers, places]);
   const steps = useMemo(() => buildSteps(atlas, active, locale), [atlas, active, locale]);
   const ruler = useMemo(() => buildRuler(atlas, eraIdx, reign), [atlas, eraIdx, reign]);
   const pan = useMemo(() => cameraPan(layers.era.border ?? previousBorderEra(atlas, eraIdx)?.border ?? null), [atlas, eraIdx, layers.era.border]);
@@ -79,6 +80,7 @@ export default function Atlas({ locale, atlas }: AtlasProps) {
       map={{
         stageRef: popover.stageRef,
         camRef: camera.camRef,
+        zoomLevel: camera.level,
         reducedMotion,
         view: mapView(viewId),
         pan,
@@ -94,6 +96,7 @@ export default function Atlas({ locale, atlas }: AtlasProps) {
         pins: layers.pins,
         pinsKey: String(active),
         places,
+        nameFrom,
         placeCard: placeCard(atlas, visibleSelection, locale),
         emblem: tone.emblem,
         arms: layers.arms,

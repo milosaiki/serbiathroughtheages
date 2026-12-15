@@ -1,7 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useRef } from "react";
-import { HOME, cameraTransform, clampCamera, zoomAt, type Camera, type Point } from "@/services/geo/camera";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { HOME, cameraTransform, clampCamera, zoomAt, zoomLevel, type Camera, type Point } from "@/services/geo/camera";
 
 /** Pixels of travel before a press becomes a drag, so a plain click still opens a pin or place. */
 const SLOP = 5;
@@ -20,19 +20,26 @@ function distance(a: Point, b: Point): number {
 
 /**
  * Drag to pan, pinch or ctrl/⌘+wheel to zoom, plus button zoom. Writes the transform straight to `.cam`
- * so following the pointer never re-renders React. A plain wheel still scrolls the page (the atlas steps).
+ * so following the pointer never re-renders React; only crossing a detail level does. `--z` carries the
+ * scale to the CSS that keeps pins, labels and line widths at their own size while the land grows, and `--w`
+ * the map's on-screen width, which decides whose name has room. A plain wheel still scrolls the page (the atlas steps).
  */
 export function useMapCamera() {
   const camRef = useRef<HTMLDivElement>(null);
   const camera = useRef<Camera>(HOME);
+  const [level, setLevel] = useState(zoomLevel(HOME.scale));
 
   const apply = useCallback((next: Camera, ease: boolean) => {
     const el = camRef.current;
     if (!el) {
       return;
     }
+    const mapWidth = el.firstElementChild instanceof HTMLElement ? el.firstElementChild.offsetWidth : 0;
     camera.current = next;
     el.style.transform = cameraTransform(next);
+    el.style.setProperty("--z", next.scale.toFixed(3));
+    el.style.setProperty("--w", (mapWidth * next.scale).toFixed(0));
+    setLevel(zoomLevel(next.scale));
     el.toggleAttribute("data-easing", ease);
     // Zoomed in, one finger pans the map; at rest it scrolls the page as before.
     el.style.touchAction = next.scale > 1 ? "none" : "pan-y";
@@ -140,6 +147,7 @@ export function useMapCamera() {
 
   return {
     camRef,
+    level,
     zoomIn: () => zoomBy(BUTTON_STEP),
     zoomOut: () => zoomBy(1 / BUTTON_STEP),
     reset: () => apply(HOME, true),

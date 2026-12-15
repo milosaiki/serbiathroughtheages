@@ -2,6 +2,7 @@ import type { Atlas, Reign } from "@/types/history";
 import { battlesInReign, findPerson, previousBorderEra } from "@/services/history/selectors";
 import { reignNumber, roman } from "@/services/history/format";
 import { ringToPoints, toPercent } from "@/services/geo/projection";
+import { nameWidths, type Box, type Marker } from "@/services/geo/labels";
 import { centuryTicks, eraWeights, yearToPercent } from "@/services/geo/timeline";
 import type { RulerBand } from "@/ui/atlas/ruler/Ruler";
 import type { StepVM } from "@/ui/atlas/steps/step/Step";
@@ -111,6 +112,22 @@ export function visiblePlaces(atlas: Atlas, reign: Reign, cityIds: string[], sel
     .filter((p) => p.fromYear <= reign.endYear && p.toYear > reign.startYear)
     .filter((p) => !nearAnyCity(atlas, p.lon, p.lat, cityIds))
     .map((p) => ({ id: p.id, name: p.name, kind: p.kind, ...toPercent(p.lon, p.lat), selected: p.id === selected }));
+}
+
+function centred(width: number, top: number, bottom: number): Box {
+  return { left: -width / 2, right: width / 2, top, bottom };
+}
+
+/** The on-screen map width from which each battle's and place's name has room. Boxes follow .citylbl, .pin and .poi in globals.css. */
+export function nameRoom(cities: MapCityVM[], pins: MapPinVM[], places: MapPlaceVM[]): { pins: number[]; places: number[] } {
+  const markers: Marker[] = [
+    ...cities.map((c) => ({ x: c.x, y: c.y, icon: c.capital ? centred(c.label.length * 8.5, -46, 6) : centred(c.label.length * 7, -24, 4), name: null })),
+    ...pins.map((p) => ({ x: p.x, y: p.y, icon: centred(44, -62, -18), name: { left: 12, right: 32 + p.label.length * 6.8, top: -53, bottom: -26 } })),
+    ...places.map((p) => ({ x: p.x, y: p.y, icon: centred(28, -35, -7), name: centred(p.name.length * 6.6, -53, -36) })),
+  ];
+  const widths = nameWidths(markers);
+  const firstPlace = cities.length + pins.length;
+  return { pins: widths.slice(cities.length, firstPlace), places: widths.slice(firstPlace) };
 }
 
 export function placeCard(atlas: Atlas, id: string | null, locale: Locale): PlaceCardVM | null {

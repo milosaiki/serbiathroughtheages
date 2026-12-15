@@ -2,6 +2,7 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import geo from "@/data/geo.json";
 import type { ImageVM, PlaceKind } from "@/types/history";
+import type { ZoomLevel } from "@/services/geo/camera";
 import type { MapView } from "@/services/geo/view";
 import type { EmblemKind } from "@/services/history/tone";
 import Emblem from "@/ui/emblem/Emblem";
@@ -21,6 +22,7 @@ export type MapProps = {
   stageRef: React.RefObject<HTMLDivElement | null>;
   /** The reader's pan/zoom layer, driven by useMapCamera outside React. */
   camRef: React.RefObject<HTMLDivElement | null>;
+  zoomLevel: ZoomLevel;
   reducedMotion: boolean;
   view: MapView;
   pan: { x: number; y: number };
@@ -36,6 +38,8 @@ export type MapProps = {
   pins: MapPinVM[];
   pinsKey: string;
   places: MapPlaceVM[];
+  /** Per pin and per place: the on-screen map width (`--w`) from which its name shows. */
+  nameFrom: { pins: number[]; places: number[] };
   placeCard: PlaceCardVM | null;
   emblem: EmblemKind;
   /** The era's Commons coat of arms, shown instead of the drawn emblem. */
@@ -64,6 +68,15 @@ const CROSS = (
   </svg>
 );
 
+/** A length in the map's own units that keeps its on-screen size at every zoom (`--z`, set by useMapCamera). */
+function fixed(units: number): string {
+  return `calc(${units}px / var(--z))`;
+}
+
+function from(width: number): React.CSSProperties {
+  return { "--from": width.toFixed(0) } as React.CSSProperties;
+}
+
 function Billboard({ view, children }: { view: MapView; children: React.ReactNode }) {
   return <div className="bb" style={{ transform: view.billboard }}>{children}</div>;
 }
@@ -76,20 +89,20 @@ function Terrain({ p }: { p: MapProps }) {
   return (
     <>
       <div className="slab s-b" /><div className="slab s-t" /><div className="slab s-l" /><div className="slab s-r" />
-      <img src="/relief.jpg" srcSet="/relief-1216.webp 1216w, /relief-2432.webp 2432w" sizes="(max-width: 900px) 130vw, 85vw" alt="" draggable={false} />
+      <img src="/relief.jpg" srcSet="/relief-1216.webp 1216w, /relief-2432.webp 2432w" sizes={p.zoomLevel === "overview" ? "(max-width: 900px) 130vw, 85vw" : "2432px"} alt="" draggable={false} />
       <svg viewBox="0 0 608 457.6" preserveAspectRatio="none" aria-hidden="true">
         <defs><clipPath id="landclip"><path d={geo.land} /></clipPath></defs>
-        <path d={geo.riv3} fill="none" stroke="#8DC0EA" strokeWidth=".7" strokeLinecap="round" opacity=".8" />
-        <path d={geo.riv2} fill="none" stroke="#8DC0EA" strokeWidth="1.1" strokeLinecap="round" opacity=".9" />
-        <path d={geo.riv1} fill="none" stroke="#9CCDF2" strokeWidth="1.8" strokeLinecap="round" />
-        <path className="fade-svg" d={geo.borders} fill="none" stroke="#FFFFFF" strokeWidth=".7" strokeDasharray="2.5 2.5" style={{ opacity: p.showModern ? 0.6 : 0 }} />
-        <polygon className="fade-svg" points={p.ghost} clipPath="url(#landclip)" fill="none" strokeWidth="1.4" strokeDasharray="5 4" style={{ stroke: "var(--terr-line)", opacity: p.showGhost && p.ghost ? 0.7 : 0 }} />
-        <polygon className="fade-svg" points={p.territory} clipPath="url(#landclip)" fill="#000" fillOpacity={p.territoryVisible ? 0.4 : 0} transform="translate(3 5)" />
+        <path d={geo.riv3} fill="none" stroke="#8DC0EA" style={{ strokeWidth: fixed(0.7) }} strokeLinecap="round" opacity=".8" />
+        <path d={geo.riv2} fill="none" stroke="#8DC0EA" style={{ strokeWidth: fixed(1.1) }} strokeLinecap="round" opacity=".9" />
+        <path d={geo.riv1} fill="none" stroke="#9CCDF2" style={{ strokeWidth: fixed(1.8) }} strokeLinecap="round" />
+        <path className="fade-svg" d={geo.borders} fill="none" stroke="#FFFFFF" style={{ strokeWidth: fixed(0.7), strokeDasharray: fixed(2.5), opacity: p.showModern ? 0.6 : 0 }} />
+        <polygon className="fade-svg" points={p.ghost} clipPath="url(#landclip)" fill="none" style={{ strokeWidth: fixed(1.4), strokeDasharray: `${fixed(5)} ${fixed(4)}`, stroke: "var(--terr-line)", opacity: p.showGhost && p.ghost ? 0.7 : 0 }} />
+        <polygon className="fade-svg" points={p.territory} clipPath="url(#landclip)" fill="#000" fillOpacity={p.territoryVisible ? 0.4 : 0} style={{ transform: `translate(${fixed(3)}, ${fixed(5)})` }} />
       </svg>
       <svg className="lift" viewBox="0 0 608 457.6" preserveAspectRatio="none" aria-hidden="true">
         <defs><clipPath id="landclip-lift"><path d={geo.land} /></clipPath></defs>
-        <polygon className="fade-svg" points={p.territory} clipPath="url(#landclip-lift)" fillOpacity={p.territoryVisible ? 0.3 : 0} strokeOpacity={p.territoryVisible ? 1 : 0} strokeWidth="1.5" strokeLinejoin="round" style={{ fill: "var(--terr)", stroke: "var(--terr-line)" }} />
-        <polygon className="fade-svg" points={p.kosovo} fillOpacity=".16" strokeWidth="1.2" strokeDasharray="3 3" style={{ fill: "var(--terr)", stroke: "var(--terr-line)", opacity: p.kosovo ? 1 : 0 }} />
+        <polygon className="fade-svg" points={p.territory} clipPath="url(#landclip-lift)" fillOpacity={p.territoryVisible ? 0.3 : 0} strokeOpacity={p.territoryVisible ? 1 : 0} strokeLinejoin="round" style={{ strokeWidth: fixed(1.5), fill: "var(--terr)", stroke: "var(--terr-line)" }} />
+        <polygon className="fade-svg" points={p.kosovo} fillOpacity=".16" style={{ strokeWidth: fixed(1.2), strokeDasharray: fixed(3), fill: "var(--terr)", stroke: "var(--terr-line)", opacity: p.kosovo ? 1 : 0 }} />
       </svg>
     </>
   );
@@ -126,14 +139,14 @@ function Labels({ p }: { p: MapProps }) {
 function Places({ p }: { p: MapProps }) {
   return (
     <AnimatePresence>
-      {p.places.map((pl) => (
+      {p.places.map((pl, i) => (
         <Anchor key={pl.id} x={pl.x} y={pl.y}>
           <Billboard view={p.view}>
             <motion.button type="button" className="poi" data-place-anchor={pl.id} aria-pressed={pl.selected} aria-label={`${pl.name}, ${getMessages(p.locale).placeKinds[pl.kind]}`} onClick={() => p.onSelectPlace(pl.selected ? null : pl.id)}
               initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.6 }} transition={{ type: "spring", bounce: 0.3, visualDuration: 0.35 }}>
               <span className="poi-ico"><PlaceIcon kind={pl.kind} /></span>
               <span className="poi-stem" />
-              <span className="poi-name">{pl.name}</span>
+              <span className="poi-name" style={from(p.nameFrom.places[i])}>{pl.name}</span>
             </motion.button>
           </Billboard>
         </Anchor>
@@ -153,7 +166,7 @@ function Pins({ p }: { p: MapProps }) {
               <Link href={localePath(p.locale, `/battles/${pin.id}`)} className={`pin${pin.highlighted ? " hl" : ""}`} aria-label={pin.aria}>
                 <span className="phead">{CROSS}</span>
                 <span className="stalk" />
-                <span className="lbl">{pin.label}</span>
+                <span className="lbl" style={from(p.nameFrom.pins[i])}>{pin.label}</span>
               </Link>
             </motion.div>
           </Billboard>
@@ -242,7 +255,7 @@ export default function Map(p: MapProps) {
     <section aria-label={m.label} className="mapcol">
       <p className="vh">{format(m.summary, { years: p.yearsLabel })}</p>
       <div ref={p.stageRef} className="stage">
-        <div ref={p.camRef} className="cam">
+        <div ref={p.camRef} className="cam" data-level={p.zoomLevel}>
           <div className="plane" style={{ left: "50%", top: "53%", width: p.view.width, transform: `translate(-50%, -50%) ${p.view.rotation} translate(${p.pan.x.toFixed(2)}%, ${p.pan.y.toFixed(2)}%)` }}>
             <Terrain p={p} />
             <Labels p={p} />

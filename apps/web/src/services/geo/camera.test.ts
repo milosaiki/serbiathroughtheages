@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { HOME, MAX_SCALE, clampCamera, zoomAt } from "./camera";
+import { HOME, MAX_SCALE, clampCamera, zoomAt, zoomLevel } from "./camera";
 
 const size = { width: 800, height: 600 };
 /** Where a stage point lands on screen under `.cam`'s transform (origin 50% 53%). */
@@ -33,5 +33,12 @@ describe("clampCamera", () => {
   it("lets the map travel further the more it is zoomed", () => {
     expect(clampCamera({ x: 5000, y: -5000, scale: 1 }, size)).toEqual({ x: 400, y: -300, scale: 1 });
     expect(clampCamera({ x: 5000, y: -5000, scale: 2 }, size)).toEqual({ x: 800, y: -600, scale: 2 });
+  });
+});
+
+describe("zoomLevel", () => {
+  it("names places only once the reader has zoomed in", () => {
+    expect(zoomLevel(HOME.scale)).toBe("overview");
+    expect(zoomLevel(MAX_SCALE)).toBe("names");
   });
 });
