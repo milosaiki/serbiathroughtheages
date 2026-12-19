@@ -32,6 +32,11 @@ export function zoomAt(cam: Camera, scale: number, at: Point, size: Size): Camer
   return clampCamera({ scale: next, x: cx - k * (cx - cam.x), y: cy - k * (cy - cam.y) }, size);
 }
 
+/** Fully zoomed out there is nothing left to zoom, so wheeling down belongs to the page. */
+export function wheelScrollsPage(scale: number, deltaY: number): boolean {
+  return scale <= MIN_SCALE && deltaY >= 0;
+}
+
 export type ZoomLevel = "overview" | "names";
 
 export function zoomLevel(scale: number): ZoomLevel {

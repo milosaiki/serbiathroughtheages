@@ -1,13 +1,15 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { HOME, cameraTransform, clampCamera, zoomAt, zoomLevel, type Camera, type Point } from "@/services/geo/camera";
+import { HOME, cameraTransform, clampCamera, wheelScrollsPage, zoomAt, zoomLevel, type Camera, type Point } from "@/services/geo/camera";
 
 /** Pixels of travel before a press becomes a drag, so a plain click still opens a pin or place. */
 const SLOP = 5;
 const BUTTON_STEP = 1.6;
-/** Caps one mouse-wheel notch; trackpad pinches (ctrl+wheel) arrive as many small deltas. */
+/** Caps one mouse-wheel notch; trackpads send many small deltas. */
 const WHEEL_MAX = 50;
+/** Wheel events closer together than this belong to one gesture. */
+const WHEEL_GESTURE_MS = 250;
 
 function swallowClick(event: MouseEvent) {
   event.preventDefault();
@@ -19,10 +21,11 @@ function distance(a: Point, b: Point): number {
 }
 
 /**
- * Drag to pan, pinch or ctrl/⌘+wheel to zoom, plus button zoom. Writes the transform straight to `.cam`
+ * Drag to pan, pinch or wheel to zoom, plus button zoom. Writes the transform straight to `.cam`
  * so following the pointer never re-renders React; only crossing a detail level does. `--z` carries the
  * scale to the CSS that keeps pins, labels and line widths at their own size while the land grows, and `--w`
- * the map's on-screen width, which decides whose name has room. A plain wheel still scrolls the page (the atlas steps).
+ * the map's on-screen width, which decides whose name has room. Fully zoomed out,
+ * wheeling down scrolls the page (the atlas steps), so the map never traps the reader.
  */
 export function useMapCamera() {
   const camRef = useRef<HTMLDivElement>(null);
@@ -109,13 +112,21 @@ export function useMapCamera() {
       window.addEventListener("click", swallowClick, true);
       setTimeout(() => window.removeEventListener("click", swallowClick, true), 0);
     };
+    let lastZoom = -Infinity;
     const onWheel = (e: WheelEvent) => {
-      if ((!e.ctrlKey && !e.metaKey) || !onMap(e)) {
+      // Not cancelable: the browser is already scrolling the page with this gesture.
+      if (!e.cancelable || !onMap(e)) {
+        return;
+      }
+      // Ctrl/⌘ would zoom the whole page, and a zoom-out that overshoots must not run on into a scroll.
+      const held = e.ctrlKey || e.metaKey || e.timeStamp - lastZoom < WHEEL_GESTURE_MS;
+      if (!held && wheelScrollsPage(camera.current.scale, e.deltaY)) {
         return;
       }
       e.preventDefault();
+      lastZoom = e.timeStamp;
       const delta = Math.max(-WHEEL_MAX, Math.min(WHEEL_MAX, e.deltaY));
-      apply(zoomAt(camera.current, camera.current.scale * Math.exp(-delta * 0.01), local(e), size()), false);
+      apply(zoomAt(camera.current, camera.current.scale * Math.exp(-delta * 0.01), local(e), size()), Math.abs(delta) === WHEEL_MAX);
     };
     /** Pins are links, which the browser would otherwise start dragging. */
     const onDragStart = (e: DragEvent) => e.preventDefault();

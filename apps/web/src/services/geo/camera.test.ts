@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { HOME, MAX_SCALE, clampCamera, zoomAt, zoomLevel } from "./camera";
+import { HOME, MAX_SCALE, clampCamera, wheelScrollsPage, zoomAt, zoomLevel } from "./camera";
 
 const size = { width: 800, height: 600 };
 /** Where a stage point lands on screen under `.cam`'s transform (origin 50% 53%). */
@@ -33,6 +33,15 @@ describe("clampCamera", () => {
   it("lets the map travel further the more it is zoomed", () => {
     expect(clampCamera({ x: 5000, y: -5000, scale: 1 }, size)).toEqual({ x: 400, y: -300, scale: 1 });
     expect(clampCamera({ x: 5000, y: -5000, scale: 2 }, size)).toEqual({ x: 800, y: -600, scale: 2 });
+  });
+});
+
+describe("wheelScrollsPage", () => {
+  it("leaves the page scrollable only when wheeling down fully zoomed out", () => {
+    expect(wheelScrollsPage(HOME.scale, 100)).toBe(true);
+    expect(wheelScrollsPage(HOME.scale, -100)).toBe(false);
+    expect(wheelScrollsPage(2, 100)).toBe(false);
+    expect(wheelScrollsPage(MAX_SCALE, -100)).toBe(false);
   });
 });
 
